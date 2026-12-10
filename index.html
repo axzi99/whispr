@@ -3105,14 +3105,17 @@
       btn.addEventListener('click', () => {
         state.activeTab = btn.dataset.tab;
         if (state.activeTab === 'profile') state.viewingProfileId = 'me';
-        if (state.activeTab === 'chat' && state.activeUserId && state.activeUserId !== 'bot') {
+        saveState();
+        renderAll();
+        if (typeof isThreadActuallyVisible === 'function' && isThreadActuallyVisible(state.activeUserId)) {
           state.unread[state.activeUserId] = 0;
           if (typeof markThreadSeenInSupabase === 'function') {
             markThreadSeenInSupabase(state.activeUserId);
           }
+          saveState();
+          renderChatSidebar();
+          renderNavBadges();
         }
-        saveState();
-        renderAll();
       });
     });
 
@@ -3129,9 +3132,6 @@
       if (!btn) return;
       state.activeUserId = btn.dataset.selectUser;
       state.unread[state.activeUserId] = 0;
-      if (state.activeUserId !== 'bot' && typeof markThreadSeenInSupabase === 'function') {
-        markThreadSeenInSupabase(state.activeUserId);
-      }
       if (window.innerWidth < 768) {
         document.getElementById('chat-sidebar').classList.add('hidden');
         document.getElementById('chat-main').classList.remove('hidden');
@@ -3139,6 +3139,9 @@
       }
       saveState();
       renderAll();
+      if (state.activeUserId !== 'bot' && typeof markThreadSeenInSupabase === 'function' && (typeof isThreadActuallyVisible !== 'function' || isThreadActuallyVisible(state.activeUserId))) {
+        markThreadSeenInSupabase(state.activeUserId);
+      }
     });
 
     document.getElementById('btn-mobile-back').addEventListener('click', () => {
@@ -3360,15 +3363,24 @@
       showToast('Archived — hidden from others & moved to Expired');
       if (typeof sb !== 'undefined' && sb && sbUserId) {
         try {
-          if (!post.remoteId && typeof syncNewPostsToSupabase === 'function') {
-            await syncNewPostsToSupabase();
-          }
-          const targetRemoteId = post.remoteId || (String(post.id || '').startsWith('sb_') ? String(post.id).slice(3) : null);
-          if (targetRemoteId) {
-            const { data: delRows, error: delErr } = await sb.from('posts').delete().eq('id', targetRemoteId).eq('user_id', sbUserId).select('id');
-            if (delErr || !delRows || delRows.length === 0) {
-              await sb.from('posts').update({ expires_at: new Date(Date.now() - 1000).toISOString() }).eq('id', targetRemoteId).eq('user_id', sbUserId);
+          let targetRemoteId = post.remoteId || (String(post.id || '').startsWith('sb_') ? String(post.id).slice(3) : null);
+          if (!targetRemoteId) {
+            let matchQuery = sb.from('posts').select('id, content, image_url').eq('user_id', sbUserId).gt('expires_at', new Date().toISOString());
+            const { data: ownActive } = await matchQuery;
+            if (Array.isArray(ownActive)) {
+              const matched = ownActive.find((r) =>
+                (post.photoUrl && r.image_url === post.photoUrl) ||
+                (!post.photoUrl && !r.image_url && (r.content || '') === (post.text || ''))
+              );
+              if (matched && matched.id) {
+                targetRemoteId = matched.id;
+                if (!state.archivedPostIds.includes(targetRemoteId)) state.archivedPostIds.push(targetRemoteId);
+                saveState();
+              }
             }
+          }
+          if (targetRemoteId && typeof expireOrDeleteRemotePost === 'function') {
+            await expireOrDeleteRemotePost(targetRemoteId);
           }
         } catch (err) {
           console.warn('Archive remote expire error:', err);
@@ -4882,6 +4894,14 @@
         saveState();
         renderChatSidebar();
         renderChatMessages();
+        if (typeof isThreadActuallyVisible === 'function' && isThreadActuallyVisible(state.activeUserId)) {
+          state.unread[state.activeUserId] = 0;
+          if (typeof markThreadSeenInSupabase === 'function') {
+            markThreadSeenInSupabase(state.activeUserId);
+          }
+          renderChatSidebar();
+          renderNavBadges();
+        }
         if (window.lucide) lucide.createIcons();
         return;
       }
@@ -6914,6 +6934,39 @@
     let sbUserId = null;
     let sbUsersError = '';
     const syncedPostIds = new Set();
+    const cleanedArchivedRemoteIds = new Set();
+
+    function isLocalPostArchived(row) {
+      if (!row) return false;
+      const archivedIds = Array.isArray(state.archivedPostIds) ? state.archivedPostIds : [];
+      if (archivedIds.includes(row.id) || archivedIds.includes('sb_' + row.id)) return true;
+      return (state.archive || []).some((a) =>
+        a.postId === row.id ||
+        a.postId === 'sb_' + row.id ||
+        (row.image_url && a.photoUrl === row.image_url)
+      );
+    }
+
+    async function expireOrDeleteRemotePost(remoteId) {
+      if (!sb || !sbUserId || !remoteId) return;
+      try {
+        const { data: delRows, error: delErr } = await sb
+          .from('posts')
+          .delete()
+          .eq('id', remoteId)
+          .eq('user_id', sbUserId)
+          .select('id');
+        if (delErr || !delRows || delRows.length === 0) {
+          await sb
+            .from('posts')
+            .update({ expires_at: new Date(Date.now() - 1000).toISOString() })
+            .eq('id', remoteId)
+            .eq('user_id', sbUserId);
+        }
+      } catch (err) {
+        console.warn('Expire/delete remote post error:', err);
+      }
+    }
 
     async function loadMyProfileFromSupabase(user) {
       if (!sb || !sbUserId) return;
@@ -7007,7 +7060,13 @@
     async function syncNewPostsToSupabase() {
       if (!sb || !sbUserId) return;
       try {
-        const myPosts = (state.posts || []).filter((p) => p.authorId === 'me' && !syncedPostIds.has(p.id) && !p.remoteId);
+        const archivedIds = Array.isArray(state.archivedPostIds) ? state.archivedPostIds : [];
+        const myPosts = (state.posts || []).filter((p) =>
+          p.authorId === 'me' &&
+          !syncedPostIds.has(p.id) &&
+          !p.remoteId &&
+          !archivedIds.includes(p.id)
+        );
         for (const p of myPosts) {
           syncedPostIds.add(p.id);
           const payload = {
@@ -7033,6 +7092,14 @@
           }
           if (data && data.id) {
             p.remoteId = data.id;
+            const nowArchived = (Array.isArray(state.archivedPostIds) && state.archivedPostIds.includes(p.id)) ||
+              !(state.posts || []).some((x) => x.id === p.id);
+            if (nowArchived) {
+              if (!Array.isArray(state.archivedPostIds)) state.archivedPostIds = [];
+              if (!state.archivedPostIds.includes(data.id)) state.archivedPostIds.push(data.id);
+              await expireOrDeleteRemotePost(data.id);
+              continue;
+            }
             if ((p.likedBy && p.likedBy.length) || (p.comments && p.comments.length)) {
               sb.from('posts').update({ liked_by: p.likedBy || [], comments: p.comments || [] }).eq('id', p.remoteId).then(() => {});
             }
@@ -7072,8 +7139,13 @@
         });
         if (state.posts.length !== beforeLen) changed = true;
         for (const row of data) {
-          const archivedIds = Array.isArray(state.archivedPostIds) ? state.archivedPostIds : [];
-          if (archivedIds.includes(row.id) || archivedIds.includes('sb_' + row.id)) continue;
+          if (isLocalPostArchived(row)) {
+            if (sbUserId && row.user_id === sbUserId && !cleanedArchivedRemoteIds.has(row.id)) {
+              cleanedArchivedRemoteIds.add(row.id);
+              expireOrDeleteRemotePost(row.id);
+            }
+            continue;
+          }
           const rowExpMs = new Date(row.expires_at).getTime();
           if (rowExpMs <= Date.now()) continue;
           const likedBy = Array.isArray(row.liked_by) ? row.liked_by : [];
@@ -7219,6 +7291,21 @@
       try {
         await sb.from('profiles').update({ updated_at: new Date().toISOString() }).eq('id', sbUserId);
       } catch (err) {}
+    }
+
+    function isThreadActuallyVisible(otherId) {
+      if (!otherId || otherId === 'bot') return false;
+      if (state.activeTab !== 'chat' || state.activeUserId !== otherId) return false;
+      if (document.hidden || (typeof document.hasFocus === 'function' && !document.hasFocus())) return false;
+      const signupModal = document.getElementById('signup-modal');
+      if (signupModal && !signupModal.classList.contains('hidden')) return false;
+      const chatMain = document.getElementById('chat-main');
+      if (!chatMain || chatMain.classList.contains('hidden') || chatMain.offsetParent === null) return false;
+      const isFriend = (state.friendIds || []).includes(otherId);
+      const subTab = state.chatSubTab || 'direct';
+      if (isFriend && subTab !== 'direct') return false;
+      if (!isFriend && subTab !== 'requests') return false;
+      return true;
     }
 
     async function markThreadSeenInSupabase(otherId) {
@@ -7396,7 +7483,7 @@
             }
             continue;
           }
-          const viewingThisThread = state.activeTab === 'chat' && state.activeUserId === otherId && !document.hidden;
+          const viewingThisThread = isThreadActuallyVisible(otherId);
 
           if (!state.messages[otherId]) state.messages[otherId] = [];
           const existing = state.messages[otherId].find((m) => m.remoteId === row.id || m.id === 'sbm_' + row.id);
@@ -7678,10 +7765,21 @@
           document.addEventListener('visibilitychange', () => {
             if (!document.hidden && sbUserId) {
               touchPresenceInSupabase();
-              if (state.activeTab === 'chat' && state.activeUserId && state.activeUserId !== 'bot') {
+              if (isThreadActuallyVisible(state.activeUserId)) {
+                state.unread[state.activeUserId] = 0;
                 markThreadSeenInSupabase(state.activeUserId);
+                renderChatSidebar();
+                renderNavBadges();
               }
               loadSupabaseMessages();
+            }
+          });
+          window.addEventListener('focus', () => {
+            if (sbUserId && isThreadActuallyVisible(state.activeUserId)) {
+              state.unread[state.activeUserId] = 0;
+              markThreadSeenInSupabase(state.activeUserId);
+              renderChatSidebar();
+              renderNavBadges();
             }
           });
           sb.channel('whispr-realtime')
