@@ -6940,15 +6940,18 @@
       if (!row) return false;
       const archivedIds = Array.isArray(state.archivedPostIds) ? state.archivedPostIds : [];
       if (archivedIds.includes(row.id) || archivedIds.includes('sb_' + row.id)) return true;
+      const now = simNow();
       return (state.archive || []).some((a) =>
-        a.postId === row.id ||
-        a.postId === 'sb_' + row.id ||
-        (row.image_url && a.photoUrl === row.image_url)
+        (a.originalExpiresAt != null && a.originalExpiresAt <= now) && (
+          a.postId === row.id ||
+          a.postId === 'sb_' + row.id ||
+          (row.image_url && a.photoUrl === row.image_url)
+        )
       );
     }
 
     async function expireOrDeleteRemotePost(remoteId) {
-      if (!sb || !sbUserId || !remoteId) return;
+      if (!sb || !sbUserId || !remoteId) return false;
       try {
         const { data: delRows, error: delErr } = await sb
           .from('posts')
@@ -6956,15 +6959,41 @@
           .eq('id', remoteId)
           .eq('user_id', sbUserId)
           .select('id');
-        if (delErr || !delRows || delRows.length === 0) {
-          await sb
-            .from('posts')
-            .update({ expires_at: new Date(Date.now() - 1000).toISOString() })
-            .eq('id', remoteId)
-            .eq('user_id', sbUserId);
+        if (!delErr && delRows && delRows.length > 0) return true;
+        const { data: updRows, error: updErr } = await sb
+          .from('posts')
+          .update({ expires_at: new Date(Date.now() - 1000).toISOString() })
+          .eq('id', remoteId)
+          .eq('user_id', sbUserId)
+          .select('id');
+        if (!updErr && updRows && updRows.length > 0) return true;
+        if (delErr || updErr) {
+          console.warn('Expire/delete remote post failed:', delErr || updErr);
         }
+        return false;
       } catch (err) {
         console.warn('Expire/delete remote post error:', err);
+        return false;
+      }
+    }
+
+    async function cleanupArchivedOwnRemotePosts() {
+      if (!sb || !sbUserId) return;
+      try {
+        const { data: ownRows, error } = await sb
+          .from('posts')
+          .select('id, user_id, content, image_url, expires_at')
+          .eq('user_id', sbUserId)
+          .gt('expires_at', new Date().toISOString());
+        if (error || !Array.isArray(ownRows)) return;
+        for (const row of ownRows) {
+          if (isLocalPostArchived(row) && !cleanedArchivedRemoteIds.has(row.id)) {
+            const ok = await expireOrDeleteRemotePost(row.id);
+            if (ok) cleanedArchivedRemoteIds.add(row.id);
+          }
+        }
+      } catch (err) {
+        console.warn('Archived own posts cleanup skipped:', err);
       }
     }
 
@@ -7127,8 +7156,10 @@
             .order('created_at', { ascending: false })
             .limit(25);
           data = res2.data;
+          error = res2.error;
         }
         if (error || !Array.isArray(data)) return;
+        cleanupArchivedOwnRemotePosts();
         let changed = false;
         const activeRemoteIds = new Set(data.map((r) => r.id));
         const beforeLen = state.posts.length;
@@ -7141,8 +7172,9 @@
         for (const row of data) {
           if (isLocalPostArchived(row)) {
             if (sbUserId && row.user_id === sbUserId && !cleanedArchivedRemoteIds.has(row.id)) {
-              cleanedArchivedRemoteIds.add(row.id);
-              expireOrDeleteRemotePost(row.id);
+              expireOrDeleteRemotePost(row.id).then((ok) => {
+                if (ok) cleanedArchivedRemoteIds.add(row.id);
+              });
             }
             continue;
           }
