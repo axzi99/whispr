@@ -4574,9 +4574,15 @@
         );
       });
 
+      if (sbUsersError) {
+        container.innerHTML = `<p class="text-xs text-rose-300 text-center py-8">Could not load members: ${escapeHtml(sbUsersError)}</p>`;
+        return;
+      }
       if (matches.length === 0) {
         container.innerHTML = `<p class="text-xs text-zinc-500 text-center py-8">${
-          q ? `No members match "${escapeHtml(q)}"` : 'No other registered members found yet.'
+          USERS.length === 0
+            ? 'No other members found in Supabase yet. Make sure your other account has logged in at least once and profiles can be read.'
+            : (q ? `No members match "${escapeHtml(rawQ)}"` : 'No other registered members found yet.')
         }</p>`;
         return;
       }
@@ -5747,6 +5753,7 @@
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhqYXd5dmhldHlteXRsYWp5bWVvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4OTQ3NjgsImV4cCI6MjExMjQ3MDc2OH0.hHPI6ReIzWp5AlC8CQ0rvtJfNDYIGQb-lQSBhiyf9ac';
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
     let sbUserId = null;
+    let sbUsersError = '';
     const syncedPostIds = new Set();
 
     async function loadMyProfileFromSupabase(user) {
@@ -5778,8 +5785,8 @@
       if (!sb || !sbUserId) return;
       try {
         const mp = state.myProfile || {};
-        const uname = (mp.handle || 'user_' + sbUserId.slice(0, 6)).replace(/^@/, '');
-        await sb.from('profiles').upsert({
+        const uname = (mp.handle || 'user_' + sbUserId.slice(0, 6)).replace(/^@/, '').trim() || ('user_' + sbUserId.slice(0, 6));
+        const fullPayload = {
           id: sbUserId,
           username: uname,
           display_name: mp.name || 'You',
@@ -5788,7 +5795,21 @@
           zodiac: mp.zodiac || null,
           bio: mp.bio || null,
           updated_at: new Date().toISOString()
-        });
+        };
+        let { error } = await sb.from('profiles').upsert(fullPayload);
+        if (error) {
+          // Fallback: if optional columns are missing or username collides, try core columns
+          const fallbackPayload = {
+            id: sbUserId,
+            username: error.code === '23505' ? `${uname}_${sbUserId.slice(0, 4)}` : uname,
+            display_name: mp.name || 'You',
+          };
+          const res2 = await sb.from('profiles').upsert(fallbackPayload);
+          if (res2.error) {
+            console.warn('Supabase profile sync error:', res2.error);
+            if (typeof showToast === 'function') showToast('Profile sync error: ' + res2.error.message);
+          }
+        }
       } catch (err) {
         console.warn('Supabase profile sync skipped:', err);
       }
@@ -5876,9 +5897,11 @@
         }
         const { data, error } = await query;
         if (error) {
+          sbUsersError = error.message || 'Query failed';
           console.warn('Supabase users query error:', error);
           return;
         }
+        sbUsersError = '';
         if (!data) return;
         const mapped = data.map((row) => {
           const rawName = row.display_name || row.username || 'Whispr User';
