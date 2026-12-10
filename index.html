@@ -1574,9 +1574,42 @@
       return buildInitialState();
     }
 
+    function getUserStorageKey(uid) {
+      return uid ? `${STORAGE_KEY}_${uid}` : STORAGE_KEY;
+    }
+
+    function loadStateForUser(uid) {
+      try {
+        const raw = localStorage.getItem(getUserStorageKey(uid));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.messages && parsed.posts && parsed.archive) {
+            if (!parsed.myProfile) parsed.myProfile = buildInitialState().myProfile;
+            if (!parsed.notes) parsed.notes = [];
+            if (!parsed.visitorsByProfile) parsed.visitorsByProfile = { me: [] };
+            if (typeof parsed.myProfile.visitStatusOn !== 'boolean') parsed.myProfile.visitStatusOn = true;
+            if (!parsed.myProfile.featuredPhotos) parsed.myProfile.featuredPhotos = ['', '', '', ''];
+            if (!parsed.myProfile.chibi) parsed.myProfile.chibi = { style: 'cat', color: '#F7B2C9', expr: 'happy', acc: 'sakura' };
+            if (!parsed.myProfile.headerStyle) parsed.myProfile.headerStyle = { bg: 'petals', border: 'shimmer', sparkles: true };
+            if (!parsed.viewingProfileId || PLACEHOLDER_IDS.has(parsed.viewingProfileId)) parsed.viewingProfileId = 'me';
+            if (!Array.isArray(parsed.friendIds)) parsed.friendIds = [];
+            if (!Array.isArray(parsed.incomingFriendRequests)) parsed.incomingFriendRequests = [];
+            if (!Array.isArray(parsed.sentFriendRequests)) parsed.sentFriendRequests = [];
+            if (!parsed.activeUserId || PLACEHOLDER_IDS.has(parsed.activeUserId)) parsed.activeUserId = 'bot';
+            if (!parsed.chatSubTab) parsed.chatSubTab = 'direct';
+            if (!parsed.chatPrefs) parsed.chatPrefs = {};
+            if (!Array.isArray(parsed.notifications)) parsed.notifications = [];
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return buildInitialState();
+    }
+
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const key = (typeof sbUserId !== 'undefined' && sbUserId) ? getUserStorageKey(sbUserId) : STORAGE_KEY;
+        localStorage.setItem(key, JSON.stringify(state));
       } catch (e) {
         console.warn('Local storage quota exceeded:', e);
         if (typeof showToast === 'function') showToast('Storage full — try removing old photos or using smaller images');
@@ -1682,7 +1715,7 @@
       document.getElementById('view-cosmic').classList.toggle('hidden', state.activeTab !== 'cosmic');
       if (state.activeTab === 'cosmic') { completeGlobalDailyTask('cosmic', 'Visit Cosmic'); }
       document.getElementById('view-notifications').classList.toggle('hidden', state.activeTab !== 'notifications');
-      const unreadNotifs = (state.notifications || []).filter((n) => !n.read).length;
+      const unreadNotifs = (state.notifications || []).filter((n) => !n.read && n.type !== 'visit' && n.type !== 'friend_request').length;
       const nBadge = document.getElementById('nav-notif-badge');
       if (nBadge) { nBadge.textContent = unreadNotifs; nBadge.classList.toggle('hidden', unreadNotifs === 0); }
       document.getElementById('view-profile').classList.toggle('hidden', state.activeTab !== 'profile');
@@ -3745,9 +3778,6 @@
           visited_at: new Date().toISOString(),
         }, { onConflict: 'visitor_id,visited_id' }).then(({ error }) => {
           if (error) console.warn('Profile visit sync error:', error);
-          else if (typeof pushRemoteNotification === 'function') {
-            pushRemoteNotification(targetProfileId, 'visit', 'visited your profile');
-          }
         });
       }
       return true;
@@ -5028,9 +5058,7 @@
           return;
         }
       }
-      if (typeof pushRemoteNotification === 'function') {
-        pushRemoteNotification(userId, 'friend_request', 'sent you a friend request');
-      }
+      // Friend requests are shown in Profile -> Friends & Requests (not in Notifications tab)
       showToast(`Friend request sent to ${u.name}`);
     }
 
@@ -5815,6 +5843,10 @@
               return;
             }
             sbUserId = data.user.id;
+            state = loadStateForUser(sbUserId);
+            syncedPostIds.clear();
+            hasInitialMessagesLoaded = false;
+            hasInitialNotifsLoaded = false;
             await loadMyProfileFromSupabase(data.user);
             state.signedUp = true;
             _origSaveState();
@@ -5879,7 +5911,7 @@
         const active = b.dataset.notifFilter === (state.notifFilter || 'all');
         b.className = `notif-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-medium ${active ? 'bg-blush-300 text-ink-950' : 'text-zinc-400 hover:text-blush-200'}`;
       });
-      const items = (state.notifications || []).filter((n) => state.notifFilter === 'all' || n.type === state.notifFilter);
+      const items = (state.notifications || []).filter((n) => n.type !== 'visit' && n.type !== 'friend_request' && (state.notifFilter === 'all' || n.type === state.notifFilter));
       if (items.length === 0) {
         list.innerHTML = `<div class="bg-ink-900 border border-ink-700/80 rounded-2xl p-8 text-center text-xs text-zinc-400">No notifications in this filter.</div>`;
         return;
@@ -6563,10 +6595,16 @@
           if (prof.display_name) state.myProfile.name = prof.display_name;
           if (prof.username) state.myProfile.handle = prof.username.startsWith('@') ? prof.username : '@' + prof.username;
           state.myProfile.initials = (state.myProfile.name || 'Y').charAt(0).toUpperCase();
-          if (prof.avatar_url) state.myProfile.avatarUrl = prof.avatar_url;
+          if (prof.avatar_url !== undefined) state.myProfile.avatarUrl = prof.avatar_url || '';
           if (prof.zodiac) state.myProfile.zodiac = prof.zodiac;
           if (prof.bio !== null && prof.bio !== undefined) state.myProfile.bio = prof.bio;
           if (prof.avatar_frame) state.myProfile.avatarFrame = prof.avatar_frame;
+          if (prof.mood) state.myProfile.mood = prof.mood;
+          if (prof.header_url !== undefined) state.myProfile.headerUrl = prof.header_url || '';
+          if (prof.header_style) state.myProfile.headerStyle = prof.header_style;
+          if (prof.chibi) state.myProfile.chibi = prof.chibi;
+          if (Array.isArray(prof.featured_photos)) state.myProfile.featuredPhotos = prof.featured_photos;
+          if (typeof prof.visit_status_on === 'boolean') state.myProfile.visitStatusOn = prof.visit_status_on;
         } else {
           if (meta.display_name) state.myProfile.name = meta.display_name;
           if (meta.username) state.myProfile.handle = '@' + meta.username.replace(/^@/, '');
@@ -7097,16 +7135,18 @@
           return;
         }
         if (!data) return;
-        const mapped = data.map((row) => ({
-          id: 'sbn_' + row.id,
-          remoteId: row.id,
-          type: row.type || 'like',
-          actorId: row.actor_id,
-          text: row.text || '',
-          postId: row.post_id || null,
-          read: Boolean(row.read),
-          createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
-        }));
+        const mapped = data
+          .filter((row) => row.type !== 'visit' && row.type !== 'friend_request')
+          .map((row) => ({
+            id: 'sbn_' + row.id,
+            remoteId: row.id,
+            type: row.type || 'like',
+            actorId: row.actor_id,
+            text: row.text || '',
+            postId: row.post_id || null,
+            read: Boolean(row.read),
+            createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
+          }));
         const prevIds = new Set((state.notifications || []).map((n) => n.id));
         const hasNewUnread = hasInitialNotifsLoaded && mapped.some((n) => !n.read && !prevIds.has(n.id));
         const prevSig = JSON.stringify(state.notifications || []);
@@ -7174,7 +7214,14 @@
       try {
         const { data: { session } } = await sb.auth.getSession();
         if (session && session.user) {
+          if (window.location.hash && /access_token=|type=signup|type=recovery/i.test(window.location.hash)) {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
           sbUserId = session.user.id;
+          state = loadStateForUser(sbUserId);
+          syncedPostIds.clear();
+          hasInitialMessagesLoaded = false;
+          hasInitialNotifsLoaded = false;
           state.signedUp = true;
           document.getElementById('signup-modal').classList.add('hidden');
           await loadMyProfileFromSupabase(session.user);
