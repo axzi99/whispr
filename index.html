@@ -802,6 +802,11 @@
         <!-- Rendered by JS -->
       </div>
 
+      <!-- Friend List & Requests (only shown on YOUR profile) -->
+      <div id="profile-friends-card" class="hidden bg-ink-900 border border-ink-700/80 rounded-2xl p-4 sm:p-5 space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+
       <!-- Profile Visitors (only shown on YOUR profile, hidden for other users) -->
       <div id="visitors-card" class="bg-ink-900 border border-ink-700/80 rounded-2xl p-4 sm:p-5 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -1872,7 +1877,7 @@
                 } flex items-center justify-center font-semibold text-sm">
                   ${u.initials}
                 </div>
-                <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-ink-900"></span>
+                <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ${u.online ? 'bg-emerald-400' : 'bg-zinc-600'} ring-2 ring-ink-900"></span>
               </div>
               <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between gap-1">
@@ -2184,7 +2189,9 @@
       document.getElementById('active-user-avatar').textContent = user.initials;
       document.getElementById('active-user-name').textContent = displayName;
       document.getElementById('active-user-handle').textContent = displayName !== user.name ? `${user.name} · ${user.handle}` : user.handle;
-      document.getElementById('active-user-status').textContent = isBot ? `${bot.vibe} · Never expires` : 'Tap to view profile · 24h auto-delete';
+      document.getElementById('active-user-status').textContent = isBot
+        ? `${bot.vibe} · Never expires`
+        : `${user.online ? '🟢 Online' : '⚫ Offline'} · Tap to view profile · 24h auto-delete`;
 
       const isFriendUser = isBot || (state.friendIds || []).includes(user.id);
       document.getElementById('btn-bot-dump').classList.toggle('hidden', !isBot);
@@ -2598,10 +2605,12 @@
       const now = simNow();
       const msgId = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
       const isBot = uid === 'bot';
+      const targetUser = USERS.find((u) => u.id === uid);
+      const initialStatus = (isBot || (targetUser && targetUser.online)) ? 'delivered' : 'sent';
       const msg = {
         id: msgId,
         sender: 'me',
-        status: 'sent',
+        status: initialStatus,
         noExpire: isBot,
         createdAt: now,
         expiresAt: isBot ? now + 9999 * HOUR_MS : now + TTL_24H,
@@ -2626,27 +2635,20 @@
       saveState();
       renderAll();
 
-      setTimeout(() => {
-        const target = (state.messages[uid] || []).find((m) => m.id === msgId);
-        if (target && target.status === 'sent') {
-          target.status = 'delivered';
-          saveState();
-          renderChatSidebar();
-          renderChatMessages();
-          if (window.lucide) lucide.createIcons();
-        }
-      }, 450);
+      if (isBot) {
+        setTimeout(() => {
+          const target = (state.messages[uid] || []).find((m) => m.id === msgId);
+          if (target && target.status === 'sent') {
+            target.status = 'delivered';
+            saveState();
+            renderChatSidebar();
+            renderChatMessages();
+            if (window.lucide) lucide.createIcons();
+          }
+        }, 450);
+      }
 
-      setTimeout(() => {
-        const target = (state.messages[uid] || []).find((m) => m.id === msgId);
-        if (target && target.status !== 'seen') {
-          target.status = 'seen';
-          saveState();
-          renderChatSidebar();
-          renderChatMessages();
-          if (window.lucide) lucide.createIcons();
-        }
-      }, 950);
+
 
       triggerSimulatedReply(uid);
     }
@@ -2774,6 +2776,7 @@
     function playChime(freqStart, freqEnd) {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
@@ -2785,6 +2788,13 @@
         gain.connect(audioCtx.destination);
         osc.start();
         osc.stop(audioCtx.currentTime + 0.3);
+      } catch (e) {}
+    }
+
+    function playIncomingMessageSound() {
+      try {
+        playChime(659.25, 880);
+        setTimeout(() => playChime(880, 1046.5), 110);
       } catch (e) {}
     }
 
@@ -2852,6 +2862,12 @@
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.activeTab = btn.dataset.tab;
+        if (state.activeTab === 'chat' && state.activeUserId && state.activeUserId !== 'bot') {
+          state.unread[state.activeUserId] = 0;
+          if (typeof markThreadSeenInSupabase === 'function') {
+            markThreadSeenInSupabase(state.activeUserId);
+          }
+        }
         saveState();
         renderAll();
       });
@@ -2870,6 +2886,9 @@
       if (!btn) return;
       state.activeUserId = btn.dataset.selectUser;
       state.unread[state.activeUserId] = 0;
+      if (state.activeUserId !== 'bot' && typeof markThreadSeenInSupabase === 'function') {
+        markThreadSeenInSupabase(state.activeUserId);
+      }
       if (window.innerWidth < 768) {
         document.getElementById('chat-sidebar').classList.add('hidden');
         document.getElementById('chat-main').classList.remove('hidden');
@@ -3606,6 +3625,73 @@
       const tone = isMe ? analyzeBotTone() : null;
 
       document.getElementById('visitors-card').classList.toggle('hidden', !isMe);
+      const friendsCard = document.getElementById('profile-friends-card');
+      if (friendsCard) {
+        friendsCard.classList.toggle('hidden', !isMe);
+        if (isMe) {
+          const myFriends = (state.friendIds || []).map((id) => getProfileById(id));
+          const incomingReqs = (state.incomingFriendRequests || []).map((id) => getProfileById(id));
+          friendsCard.innerHTML = `
+            ${incomingReqs.length > 0 ? `
+              <div class="space-y-2 pb-3 border-b border-ink-800">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-semibold text-blush-200">Friend Requests</h3>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-blush-300 text-ink-950 font-bold">${incomingReqs.length}</span>
+                </div>
+                <div class="space-y-2">
+                  ${incomingReqs.map((u) => `
+                    <div class="p-3 rounded-2xl bg-blush-300/10 border border-blush-300/30 flex items-center justify-between gap-3">
+                      <button data-visit-profile="${u.id}" class="flex items-center gap-3 min-w-0 text-left group">
+                        ${avatarHtml(u, 'w-10 h-10 text-xs')}
+                        <div class="min-w-0">
+                          <div class="text-sm font-medium text-white group-hover:text-blush-200 truncate">${escapeHtml(u.name)}</div>
+                          <div class="text-[11px] text-zinc-400 truncate">${escapeHtml(u.handle)}</div>
+                        </div>
+                      </button>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button data-accept-friend="${u.id}" class="px-3 py-1.5 rounded-xl bg-blush-300 hover:bg-blush-200 text-ink-950 text-[11px] font-semibold transition-colors">Accept</button>
+                        <button data-decline-friend="${u.id}" class="px-2.5 py-1.5 rounded-xl bg-ink-850 hover:bg-ink-800 border border-ink-700 text-zinc-400 hover:text-rose-300 text-[11px] transition-colors">Decline</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-semibold text-white">Friends</h3>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-ink-850 border border-ink-700 text-blush-200">${myFriends.length}</span>
+                </div>
+                <button data-open-add-friends="1" class="px-3 py-1.5 rounded-xl bg-blush-300/15 hover:bg-blush-300/25 border border-blush-300/30 text-[11px] font-medium text-blush-200 transition-colors">+ Find Friends</button>
+              </div>
+              ${myFriends.length === 0
+                ? `<p class="text-xs text-zinc-500">No friends yet. Tap "+ Find Friends" to send a friend request.</p>`
+                : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    ${myFriends.map((u) => `
+                      <div class="p-2.5 rounded-2xl bg-ink-950/70 border border-ink-800 flex items-center justify-between gap-2">
+                        <button data-visit-profile="${u.id}" class="flex items-center gap-2.5 min-w-0 text-left group">
+                          <div class="relative shrink-0">
+                            ${avatarHtml(u, 'w-9 h-9 text-xs')}
+                            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ${u.online ? 'bg-emerald-400' : 'bg-zinc-600'} ring-2 ring-ink-950"></span>
+                          </div>
+                          <div class="min-w-0">
+                            <div class="text-xs font-medium text-white group-hover:text-blush-200 truncate">${escapeHtml(u.name)}</div>
+                            <div class="text-[10px] text-zinc-500 truncate">${escapeHtml(u.handle)}</div>
+                          </div>
+                        </button>
+                        <div class="flex items-center gap-1 shrink-0">
+                          <button data-message-user="${u.id}" class="px-2.5 py-1 rounded-lg bg-ink-850 hover:bg-ink-800 border border-ink-700 text-[10px] text-blush-200">Chat</button>
+                          <button data-unfriend-user="${u.id}" class="px-2 py-1 rounded-lg bg-ink-850 hover:bg-rose-500/15 border border-ink-700 hover:border-rose-400/40 text-[10px] text-zinc-400 hover:text-rose-200">Unfriend</button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>`
+              }
+            </div>
+          `;
+        }
+      }
 
       card.innerHTML = `
         <div class="h-32 sm:h-40 w-full relative overflow-hidden">
@@ -3659,6 +3745,7 @@
                    </button>`
                 : `<button id="btn-back-my-profile" class="px-3 py-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-ink-700 text-xs text-zinc-300">My Profile</button>
                    ${renderFriendActionButton(p.id)}
+                   ${isFriend ? `<button data-unfriend-user="${p.id}" class="px-3 py-2 rounded-xl bg-ink-850 hover:bg-rose-500/15 border border-ink-700 hover:border-rose-400/40 text-xs text-zinc-300 hover:text-rose-200 transition-colors">Unfriend</button>` : ''}
                    <button data-send-anon-to="${p.id}" class="px-3 py-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-blush-300/35 text-xs font-medium text-blush-200 transition-colors">💌 Anon</button>
                    <button data-message-user="${p.id}" class="px-3.5 py-2 rounded-xl bg-blush-300 hover:bg-blush-200 text-ink-950 text-xs font-semibold transition-colors">${isFriend ? 'Message' : 'Message Request'}</button>
                    ${isFriend ? `<button data-call-user="${p.id}" class="p-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-ink-700 text-blush-300" title="Audio Call"><i data-lucide="phone" class="w-4 h-4"></i></button>` : ''}`
@@ -3881,6 +3968,7 @@
     let pendingAvatarUrl = '';
     let pendingHeaderUrl = '';
     function openEditProfileModal() {
+      if (state.viewingProfileId !== 'me') return;
       const mp = state.myProfile;
       pendingAvatarUrl = mp.avatarUrl || '';
       pendingHeaderUrl = mp.headerUrl || '';
@@ -4195,6 +4283,7 @@
     }
 
     function openHeaderCustomizerModal() {
+      if (state.viewingProfileId !== 'me') return;
       const mp = state.myProfile;
       pendingHeaderStyle = { ...(mp.headerStyle || { bg: 'petals', border: 'shimmer', sparkles: true }) };
       pendingAvatarFrame = mp.avatarFrame || 'none';
@@ -4601,6 +4690,9 @@
         const isFriendTarget = targetId === 'bot' || (state.friendIds || []).includes(targetId);
         state.chatSubTab = isFriendTarget ? 'direct' : 'requests';
         state.unread[state.activeUserId] = 0;
+        if (targetId !== 'bot' && typeof markThreadSeenInSupabase === 'function') {
+          markThreadSeenInSupabase(targetId);
+        }
         saveState();
         renderAll();
         return;
@@ -4791,6 +4883,21 @@
       showToast('Friend request declined');
     }
 
+    async function unfriendUser(userId) {
+      const u = getProfileById(userId);
+      state.friendIds = (state.friendIds || []).filter((id) => id !== userId);
+      if (typeof sb !== 'undefined' && sb && typeof sbUserId !== 'undefined' && sbUserId) {
+        await sb
+          .from('friendships')
+          .delete()
+          .or(`and(requester_id.eq.${sbUserId},addressee_id.eq.${userId}),and(requester_id.eq.${userId},addressee_id.eq.${sbUserId})`);
+      }
+      saveState();
+      renderAll();
+      renderDiscoverPeople();
+      showToast(`Unfriended ${u.name}`);
+    }
+
     async function openAddFriendsModal() {
       document.getElementById('discover-search-input').value = '';
       renderDiscoverPeople();
@@ -4838,6 +4945,15 @@
       const declineBtn = e.target.closest('[data-decline-friend]');
       if (declineBtn) {
         declineFriendRequest(declineBtn.dataset.declineFriend);
+        return;
+      }
+      const unfriendBtn = e.target.closest('[data-unfriend-user]');
+      if (unfriendBtn) {
+        unfriendUser(unfriendBtn.dataset.unfriendUser);
+        return;
+      }
+      if (e.target.closest('[data-open-add-friends]')) {
+        openAddFriendsModal();
         return;
       }
       if (e.target.closest('[data-close-discover]')) {
@@ -5508,6 +5624,11 @@
 
     document.addEventListener('click', async (e) => {
       if (e.target.closest('#btn-header-logout')) {
+        if (sb && sbUserId) {
+          try {
+            await sb.from('profiles').update({ updated_at: new Date(Date.now() - 3600000).toISOString() }).eq('id', sbUserId);
+          } catch (err) {}
+        }
         if (sb) await sb.auth.signOut();
         sbUserId = null;
         USERS = [];
@@ -6083,13 +6204,16 @@
         const mapped = data.map((row) => {
           const rawName = row.display_name || row.username || 'Whispr User';
           const rawHandle = (row.username || 'user').replace(/^@/, '');
+          const lastActiveMs = row.updated_at ? new Date(row.updated_at).getTime() : 0;
+          const isOnline = lastActiveMs > 0 && (Date.now() - lastActiveMs) < 60000;
           return {
             id: row.id,
             name: rawName,
             handle: '@' + rawHandle,
             initials: rawName.charAt(0).toUpperCase(),
             zodiac: row.zodiac || 'Pisces',
-            online: true,
+            online: isOnline,
+            lastSeenAt: lastActiveMs,
             visitStatusOn: true,
             avatarUrl: row.avatar_url || '',
             avatarFrame: row.avatar_frame || 'none',
@@ -6115,6 +6239,36 @@
       }
     }
 
+    let hasInitialMessagesLoaded = false;
+
+    async function touchPresenceInSupabase() {
+      if (!sb || !sbUserId) return;
+      try {
+        await sb.from('profiles').update({ updated_at: new Date().toISOString() }).eq('id', sbUserId);
+      } catch (err) {}
+    }
+
+    async function markThreadSeenInSupabase(otherId) {
+      if (!sb || !sbUserId || !otherId || otherId === 'bot') return;
+      const list = state.messages[otherId] || [];
+      let localChanged = false;
+      for (const m of list) {
+        if (m.sender !== 'me' && m.status !== 'seen') {
+          m.status = 'seen';
+          localChanged = true;
+        }
+      }
+      if (localChanged) _origSaveState();
+      try {
+        await sb
+          .from('messages')
+          .update({ status: 'seen' })
+          .eq('sender_id', otherId)
+          .eq('receiver_id', sbUserId)
+          .neq('status', 'seen');
+      } catch (err) {}
+    }
+
     async function syncMessageToSupabase(receiverId, msg) {
       if (!sb || !sbUserId || !receiverId || receiverId === 'bot') return;
       try {
@@ -6122,13 +6276,21 @@
         if (msg.type === 'sticker') content = msg.stickerId || '';
         else if (msg.type === 'photo') content = JSON.stringify({ photoUrl: msg.photoUrl, caption: msg.caption || '' });
         else if (msg.type === 'voice') content = msg.duration || '0:05';
-        const { data, error } = await sb.from('messages').insert({
+        const basePayload = {
           sender_id: sbUserId,
           receiver_id: receiverId,
           msg_type: msg.type || 'text',
           content,
+          status: msg.status || 'sent',
           expires_at: new Date(msg.expiresAt || (Date.now() + 86400000)).toISOString(),
-        }).select('id').single();
+        };
+        let { data, error } = await sb.from('messages').insert(basePayload).select('id').single();
+        if (error && /status/i.test(error.message || '')) {
+          delete basePayload.status;
+          const res2 = await sb.from('messages').insert(basePayload).select('id').single();
+          data = res2.data;
+          error = res2.error;
+        }
         if (error) {
           console.warn('Supabase message insert error:', error);
           if (typeof showToast === 'function') showToast('Message sync error: ' + error.message);
@@ -6143,32 +6305,62 @@
     async function loadSupabaseMessages() {
       if (!sb || !sbUserId) return;
       try {
-        const { data, error } = await sb
+        let { data, error } = await sb
           .from('messages')
-          .select('id, sender_id, receiver_id, msg_type, content, created_at, expires_at')
+          .select('id, sender_id, receiver_id, msg_type, content, status, created_at, expires_at')
           .or(`sender_id.eq.${sbUserId},receiver_id.eq.${sbUserId}`)
           .gt('expires_at', new Date().toISOString())
           .order('created_at', { ascending: true })
           .limit(200);
+        if (error && /status/i.test(error.message || '')) {
+          const res2 = await sb
+            .from('messages')
+            .select('id, sender_id, receiver_id, msg_type, content, created_at, expires_at')
+            .or(`sender_id.eq.${sbUserId},receiver_id.eq.${sbUserId}`)
+            .gt('expires_at', new Date().toISOString())
+            .order('created_at', { ascending: true })
+            .limit(200);
+          data = res2.data;
+          error = res2.error;
+        }
         if (error) {
           console.warn('Supabase messages load error:', error);
           return;
         }
         if (!data) return;
         let changed = false;
+        let receivedNewIncoming = false;
+        const toMarkDelivered = [];
+        const toMarkSeen = [];
+
         for (const row of data) {
           const otherId = row.sender_id === sbUserId ? row.receiver_id : row.sender_id;
+          const isIncoming = row.sender_id !== sbUserId;
+          const viewingThisThread = state.activeTab === 'chat' && state.activeUserId === otherId && !document.hidden;
+
           if (!state.messages[otherId]) state.messages[otherId] = [];
-          const exists = state.messages[otherId].some((m) => m.remoteId === row.id || m.id === 'sbm_' + row.id);
-          if (!exists) {
+          const existing = state.messages[otherId].find((m) => m.remoteId === row.id || m.id === 'sbm_' + row.id);
+
+          if (existing) {
+            if (row.status && existing.status !== row.status) {
+              existing.status = row.status;
+              changed = true;
+            }
+            if (isIncoming && viewingThisThread && row.status !== 'seen') {
+              toMarkSeen.push(row.id);
+              existing.status = 'seen';
+              changed = true;
+            }
+          } else {
+            const rowStatus = row.status || 'sent';
             const msgObj = {
               id: 'sbm_' + row.id,
               remoteId: row.id,
-              sender: row.sender_id === sbUserId ? 'me' : row.sender_id,
+              sender: isIncoming ? row.sender_id : 'me',
               type: row.msg_type || 'text',
               createdAt: new Date(row.created_at).getTime(),
               expiresAt: new Date(row.expires_at).getTime(),
-              status: 'seen',
+              status: isIncoming && viewingThisThread ? 'seen' : rowStatus,
             };
             if (msgObj.type === 'sticker') msgObj.stickerId = row.content;
             else if (msgObj.type === 'voice') msgObj.duration = row.content || '0:05';
@@ -6184,13 +6376,38 @@
               msgObj.text = row.content;
             }
             state.messages[otherId].push(msgObj);
-            if (row.sender_id !== sbUserId && state.activeUserId !== otherId) {
-              state.unread[otherId] = (state.unread[otherId] || 0) + 1;
+
+            if (isIncoming) {
+              if (viewingThisThread) {
+                toMarkSeen.push(row.id);
+              } else {
+                state.unread[otherId] = (state.unread[otherId] || 0) + 1;
+                if (rowStatus === 'sent') {
+                  toMarkDelivered.push(row.id);
+                  msgObj.status = 'delivered';
+                }
+              }
+              if (hasInitialMessagesLoaded) {
+                receivedNewIncoming = true;
+              }
             }
             changed = true;
           }
         }
+
+        hasInitialMessagesLoaded = true;
+
+        if (toMarkDelivered.length > 0) {
+          sb.from('messages').update({ status: 'delivered' }).in('id', toMarkDelivered).then(() => {});
+        }
+        if (toMarkSeen.length > 0) {
+          sb.from('messages').update({ status: 'seen' }).in('id', toMarkSeen).then(() => {});
+        }
+        if (receivedNewIncoming) {
+          playIncomingMessageSound();
+        }
         if (changed) {
+          _origSaveState();
           renderChatSidebar();
           renderChatMessages();
           renderNavBadges();
@@ -6261,6 +6478,23 @@
               }
             }, 4000);
           }
+          if (!window._whisprPresencePoll) {
+            window._whisprPresencePoll = setInterval(() => {
+              if (sbUserId && !document.hidden) {
+                touchPresenceInSupabase();
+                loadSupabaseUsers();
+              }
+            }, 20000);
+          }
+          document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && sbUserId) {
+              touchPresenceInSupabase();
+              if (state.activeTab === 'chat' && state.activeUserId && state.activeUserId !== 'bot') {
+                markThreadSeenInSupabase(state.activeUserId);
+              }
+              loadSupabaseMessages();
+            }
+          });
           sb.channel('whispr-realtime')
             .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, () => {
               loadSupabaseFeed();
@@ -6268,7 +6502,7 @@
             .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => {
               loadSupabaseUsers();
             })
-            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => {
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => {
               loadSupabaseMessages();
             })
             .on('postgres_changes', { event: '*', schema: 'public', table: 'friendships' }, () => {
