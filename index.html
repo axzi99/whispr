@@ -2606,7 +2606,7 @@
         return;
       }
       const user = USERS.find((u) => u.id === uid);
-      if (!user) return;
+      if (!user || !Array.isArray(user.replies) || user.replies.length === 0) return;
       const typingEl = document.getElementById('typing-indicator');
       document.getElementById('typing-user-name').textContent = `${user.name} is typing...`;
       typingEl.classList.remove('hidden');
@@ -5945,13 +5945,18 @@
         if (msg.type === 'sticker') content = msg.stickerId || '';
         else if (msg.type === 'photo') content = JSON.stringify({ photoUrl: msg.photoUrl, caption: msg.caption || '' });
         else if (msg.type === 'voice') content = msg.duration || '0:05';
-        const { data } = await sb.from('messages').insert({
+        const { data, error } = await sb.from('messages').insert({
           sender_id: sbUserId,
           receiver_id: receiverId,
           msg_type: msg.type || 'text',
           content,
           expires_at: new Date(msg.expiresAt || (Date.now() + 86400000)).toISOString(),
         }).select('id').single();
+        if (error) {
+          console.warn('Supabase message insert error:', error);
+          if (typeof showToast === 'function') showToast('Message sync error: ' + error.message);
+          return;
+        }
         if (data && data.id) msg.remoteId = data.id;
       } catch (err) {
         console.warn('Supabase message sync skipped:', err);
@@ -5961,13 +5966,17 @@
     async function loadSupabaseMessages() {
       if (!sb || !sbUserId) return;
       try {
-        const { data } = await sb
+        const { data, error } = await sb
           .from('messages')
           .select('id, sender_id, receiver_id, msg_type, content, created_at, expires_at')
           .or(`sender_id.eq.${sbUserId},receiver_id.eq.${sbUserId}`)
           .gt('expires_at', new Date().toISOString())
           .order('created_at', { ascending: true })
           .limit(200);
+        if (error) {
+          console.warn('Supabase messages load error:', error);
+          return;
+        }
         if (!data) return;
         let changed = false;
         for (const row of data) {
@@ -6030,6 +6039,11 @@
           await syncProfileToSupabase();
           await Promise.all([loadSupabaseUsers(), loadSupabaseFeed(), loadSupabaseMessages()]);
           renderAll();
+          if (!window._whisprMsgPoll) {
+            window._whisprMsgPoll = setInterval(() => {
+              if (sbUserId) loadSupabaseMessages();
+            }, 4000);
+          }
           sb.channel('whispr-realtime')
             .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, () => {
               loadSupabaseFeed();
