@@ -3380,7 +3380,8 @@
             }
           }
           if (targetRemoteId && typeof expireOrDeleteRemotePost === 'function') {
-            await expireOrDeleteRemotePost(targetRemoteId);
+            const removed = await expireOrDeleteRemotePost(targetRemoteId);
+            if (!removed) showToast('Archived here, but the server did not remove it. Others may still see it.');
           }
         } catch (err) {
           console.warn('Archive remote expire error:', err);
@@ -7121,6 +7122,7 @@
           }
           if (data && data.id) {
             p.remoteId = data.id;
+            _origSaveState();
             const nowArchived = (Array.isArray(state.archivedPostIds) && state.archivedPostIds.includes(p.id)) ||
               !(state.posts || []).some((x) => x.id === p.id);
             if (nowArchived) {
