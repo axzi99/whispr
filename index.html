@@ -446,21 +446,8 @@
         </button>
       </nav>
 
-      <!-- 24h Expiration Simulator Controls -->
+      <!-- Header Right Controls -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <div class="hidden sm:flex items-center gap-1 text-[11px] text-zinc-400 mr-1" title="Simulated clock offset">
-          <i data-lucide="clock" class="w-3.5 h-3.5 text-blush-300"></i>
-          <span id="sim-clock-label">+0h</span>
-        </div>
-        <button id="btn-sim-6h" title="Fast-forward 6 hours to preview 24h expiration" class="px-2.5 py-1.5 rounded-lg bg-ink-850 hover:bg-ink-800 border border-ink-700 text-[11px] font-medium text-blush-200 transition-colors">
-          +6h
-        </button>
-        <button id="btn-sim-24h" title="Fast-forward 24 hours (expires all current messages, keeps photos in Archive)" class="px-2.5 py-1.5 rounded-lg bg-blush-300/15 hover:bg-blush-300/25 border border-blush-300/30 text-[11px] font-medium text-blush-200 transition-colors">
-          +24h
-        </button>
-        <button id="btn-reset-demo" title="Reset local data" class="p-1.5 rounded-lg bg-ink-850 hover:bg-ink-800 border border-ink-700 text-zinc-400 hover:text-blush-200 transition-colors">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-        </button>
         <button id="btn-header-logout" title="Log Out" class="px-2.5 py-1.5 rounded-lg bg-ink-850 hover:bg-rose-500/15 border border-ink-700 hover:border-rose-400/40 text-[11px] font-medium text-zinc-300 hover:text-rose-200 transition-colors flex items-center gap-1">
           <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Log Out</span>
@@ -494,16 +481,16 @@
               <button id="btn-open-send-anon" title="Send an anonymous message" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-ink-850 hover:bg-ink-800 text-blush-200 text-[11px] font-medium border border-blush-300/30 transition-colors">
                 <span>💌 Anon</span>
               </button>
-              <button id="btn-open-add-friends" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-blush-300/15 hover:bg-blush-300/25 text-blush-200 text-[11px] font-medium border border-blush-300/30 transition-colors">
-                <i data-lucide="user-plus" class="w-3 h-3"></i>
-                <span>Add</span>
-              </button>
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-1 bg-ink-950 p-1 rounded-xl border border-ink-800">
-            <button id="subtab-direct" data-chat-subtab="direct" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-medium transition-colors">Direct</button>
-            <button id="subtab-anon" data-chat-subtab="anon" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-medium transition-colors flex items-center justify-center gap-1.5">
-              <span>Anonymous</span>
+          <div class="grid grid-cols-3 gap-1 bg-ink-950 p-1 rounded-xl border border-ink-800">
+            <button id="subtab-direct" data-chat-subtab="direct" type="button" class="py-1.5 px-1.5 rounded-lg text-[11px] font-medium transition-colors">Direct</button>
+            <button id="subtab-requests" data-chat-subtab="requests" type="button" class="py-1.5 px-1.5 rounded-lg text-[11px] font-medium transition-colors flex items-center justify-center gap-1">
+              <span>Requests</span>
+              <span id="msg-request-badge" class="hidden px-1.5 py-0.2 text-[10px] rounded-full bg-blush-300 text-ink-950 font-bold">0</span>
+            </button>
+            <button id="subtab-anon" data-chat-subtab="anon" type="button" class="py-1.5 px-1.5 rounded-lg text-[11px] font-medium transition-colors flex items-center justify-center gap-1">
+              <span>Anon</span>
               <span id="anon-request-badge" class="hidden px-1.5 py-0.2 text-[10px] rounded-full bg-blush-300 text-ink-950 font-bold">0</span>
             </button>
           </div>
@@ -828,9 +815,6 @@
           <div id="visitors-controls" class="flex items-center gap-2 shrink-0">
             <button id="btn-toggle-visit-status" class="px-3 py-1.5 rounded-xl bg-ink-850 hover:bg-ink-800 border border-ink-700 text-[11px] font-medium transition-colors">
               Visit Status: ON
-            </button>
-            <button id="btn-sim-visitor" title="Simulate a member visiting your profile" class="px-3 py-1.5 rounded-xl bg-blush-300/15 hover:bg-blush-300/25 border border-blush-300/30 text-[11px] font-medium text-blush-200 transition-colors">
-              + Simulate Visit
             </button>
           </div>
         </div>
@@ -1469,6 +1453,8 @@
         archiveFilter: 'all',
         signedUp: false,
         friendIds: [],
+        incomingFriendRequests: [],
+        sentFriendRequests: [],
         botProfile: {
           id: 'bot',
           name: 'Echo',
@@ -1545,6 +1531,8 @@
             if (!parsed.viewingProfileId || PLACEHOLDER_IDS.has(parsed.viewingProfileId)) parsed.viewingProfileId = 'me';
             if (!Array.isArray(parsed.friendIds)) parsed.friendIds = [];
             parsed.friendIds = parsed.friendIds.filter((id) => !PLACEHOLDER_IDS.has(id));
+            if (!Array.isArray(parsed.incomingFriendRequests)) parsed.incomingFriendRequests = [];
+            if (!Array.isArray(parsed.sentFriendRequests)) parsed.sentFriendRequests = [];
             if (!parsed.activeUserId || PLACEHOLDER_IDS.has(parsed.activeUserId)) parsed.activeUserId = 'bot';
             if (!parsed.chatSubTab) parsed.chatSubTab = 'direct';
             if (!parsed.chatPrefs) parsed.chatPrefs = {};
@@ -1694,8 +1682,7 @@
         archiveBadge.textContent = state.archive.length;
         archiveBadge.classList.toggle('hidden', state.archive.length === 0);
       }
-      const hrsOffset = Math.round((state.simOffsetMs || 0) / HOUR_MS);
-      document.getElementById('sim-clock-label').textContent = `+${hrsOffset}h`;
+
     }
 
     function getChatDisplayName(u) {
@@ -1715,11 +1702,24 @@
       const subTab = state.chatSubTab || 'direct';
       const anonList = state.anonInbox || [];
 
+      const friendIds = state.friendIds || [];
+      const requestUserIds = Object.keys(state.messages || {}).filter(
+        (uid) => uid !== 'bot' && !friendIds.includes(uid) && (state.messages[uid] || []).length > 0
+      );
+      const requestUsers = requestUserIds.map((uid) => getProfileById(uid));
+
       const dBtn = document.getElementById('subtab-direct');
+      const rBtn = document.getElementById('subtab-requests');
       const aBtn = document.getElementById('subtab-anon');
-      if (dBtn && aBtn) {
-        dBtn.className = `py-1.5 px-2 rounded-lg text-[11px] font-medium transition-colors ${subTab === 'direct' ? 'bg-blush-300 text-ink-950 font-semibold' : 'text-zinc-400 hover:text-blush-200'}`;
-        aBtn.className = `py-1.5 px-2 rounded-lg text-[11px] font-medium transition-colors flex items-center justify-center gap-1.5 ${subTab === 'anon' ? 'bg-blush-300 text-ink-950 font-semibold' : 'text-zinc-400 hover:text-blush-200'}`;
+      if (dBtn && rBtn && aBtn) {
+        dBtn.className = `py-1.5 px-1.5 rounded-lg text-[11px] font-medium transition-colors ${subTab === 'direct' ? 'bg-blush-300 text-ink-950 font-semibold' : 'text-zinc-400 hover:text-blush-200'}`;
+        rBtn.className = `py-1.5 px-1.5 rounded-lg text-[11px] font-medium transition-colors flex items-center justify-center gap-1 ${subTab === 'requests' ? 'bg-blush-300 text-ink-950 font-semibold' : 'text-zinc-400 hover:text-blush-200'}`;
+        aBtn.className = `py-1.5 px-1.5 rounded-lg text-[11px] font-medium transition-colors flex items-center justify-center gap-1 ${subTab === 'anon' ? 'bg-blush-300 text-ink-950 font-semibold' : 'text-zinc-400 hover:text-blush-200'}`;
+      }
+      const reqBadge = document.getElementById('msg-request-badge');
+      if (reqBadge) {
+        reqBadge.textContent = requestUsers.length;
+        reqBadge.classList.toggle('hidden', requestUsers.length === 0);
       }
       const anonBadge = document.getElementById('anon-request-badge');
       if (anonBadge) {
@@ -1765,7 +1765,59 @@
         return;
       }
 
-      const friendIds = state.friendIds || [];
+      if (subTab === 'requests') {
+        const filteredReqs = requestUsers.filter(
+          (u) => !q || (u.name || '').toLowerCase().includes(q) || getChatDisplayName(u).toLowerCase().includes(q) || (u.handle || '').toLowerCase().includes(q)
+        );
+        let reqHtml = `
+          <div class="px-1 pb-2 flex items-center justify-between gap-2">
+            <span class="text-[10px] uppercase tracking-wider text-zinc-500 font-medium">Message Requests (${requestUsers.length})</span>
+          </div>
+        `;
+        if (filteredReqs.length === 0) {
+          reqHtml += `<div class="text-center py-8 px-3 space-y-2">
+            <div class="text-2xl">✉️</div>
+            <p class="text-xs text-zinc-400">No message requests right now.</p>
+            <p class="text-[11px] text-zinc-500">Messages to or from people who aren't your friends yet appear here.</p>
+          </div>`;
+        } else {
+          reqHtml += filteredReqs.map((u) => {
+            const msgs = state.messages[u.id] || [];
+            const last = msgs[msgs.length - 1];
+            let preview = 'Message request';
+            if (last) {
+              if (last.type === 'photo') preview = '📷 Photo';
+              else if (last.type === 'sticker') preview = '🎀 Sticker';
+              else if (last.type === 'voice') preview = '🎤 Voice note';
+              else preview = last.text;
+            }
+            const isActive = u.id === state.activeUserId;
+            const unread = state.unread[u.id] || 0;
+            return `
+              <button data-select-user="${u.id}" class="w-full text-left p-2.5 rounded-xl flex items-center gap-3 transition-all ${
+                isActive ? 'bg-blush-300/15 border border-blush-300/30' : 'hover:bg-ink-850 border border-transparent'
+              }">
+                <div class="w-10 h-10 rounded-full bg-ink-800 text-blush-200 border border-ink-700 flex items-center justify-center font-semibold text-sm shrink-0">
+                  ${escapeHtml(u.initials || '?')}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-sm font-medium text-white truncate">${escapeHtml(getChatDisplayName(u))}</span>
+                    ${last ? `<span class="text-[10px] text-blush-300/70 shrink-0">${formatRemaining(last.expiresAt)}</span>` : ''}
+                  </div>
+                  <div class="flex items-center justify-between gap-1 mt-0.5">
+                    <span class="text-xs text-zinc-400 truncate">${escapeHtml(preview)}</span>
+                    ${unread > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-blush-300 text-ink-950 text-[10px] font-bold">${unread}</span>` : ''}
+                  </div>
+                </div>
+              </button>
+            `;
+          }).join('');
+        }
+        list.innerHTML = reqHtml;
+        return;
+      }
+
       const friends = USERS.filter(
         (u) => friendIds.includes(u.id) && (u.name.toLowerCase().includes(q) || getChatDisplayName(u).toLowerCase().includes(q) || u.handle.toLowerCase().includes(q))
       );
@@ -1854,7 +1906,7 @@
                     <div class="text-[10px] text-zinc-500 truncate">${u.handle}</div>
                   </div>
                 </button>
-                <button data-add-friend="${u.id}" class="px-2.5 py-1 rounded-lg bg-blush-300 hover:bg-blush-200 text-ink-950 text-[10px] font-semibold shrink-0">Add</button>
+                ${renderFriendActionButton(u.id)}
               </div>
             `
             )
@@ -1862,7 +1914,7 @@
         }
       }
 
-      list.innerHTML = html || `<p class="text-xs text-zinc-500 text-center py-6">No matching friends. Click + Add to find people.</p>`;
+      list.innerHTML = html || `<p class="text-xs text-zinc-500 text-center py-6">No matching friends. Tap the Add Friends icon at the top to find people.</p>`;
     }
 
     const CHAT_THEME_OPTIONS = [
@@ -2134,9 +2186,10 @@
       document.getElementById('active-user-handle').textContent = displayName !== user.name ? `${user.name} · ${user.handle}` : user.handle;
       document.getElementById('active-user-status').textContent = isBot ? `${bot.vibe} · Never expires` : 'Tap to view profile · 24h auto-delete';
 
+      const isFriendUser = isBot || (state.friendIds || []).includes(user.id);
       document.getElementById('btn-bot-dump').classList.toggle('hidden', !isBot);
       document.getElementById('btn-bot-personalize').classList.toggle('hidden', !isBot);
-      document.getElementById('btn-audio-call').classList.toggle('hidden', isBot);
+      document.getElementById('btn-audio-call').classList.toggle('hidden', !isFriendUser);
       document.getElementById('btn-open-chat-customizer').classList.toggle('hidden', isBot);
 
       const themeKey = getChatThemeKey(user.id);
@@ -2184,23 +2237,36 @@
 
       const container = document.getElementById('messages-container');
       const msgs = state.messages[user.id] || [];
+      const reqBannerHtml = !isFriendUser ? `
+        <div class="mb-3 p-3 rounded-2xl bg-ink-900/90 border border-blush-300/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-blush-200">✉️ Message Request</div>
+            <p class="text-[11px] text-zinc-400 mt-0.5">You and ${escapeHtml(displayName)} aren't friends yet. Messages stay in Requests until a friend request is accepted.</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${renderFriendActionButton(user.id)}
+          </div>
+        </div>
+      ` : '';
 
       if (msgs.length === 0) {
-        container.innerHTML = `
+        container.innerHTML = reqBannerHtml + `
           <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
             <div class="w-12 h-12 rounded-2xl bg-blush-300/10 border border-blush-300/20 flex items-center justify-center text-blush-300 mb-3">
               <i data-lucide="hourglass" class="w-5 h-5"></i>
             </div>
-            <p class="text-sm font-medium text-white">All messages expired after 24h</p>
+            <p class="text-sm font-medium text-white">${isFriendUser ? 'All messages expired after 24h' : 'Send a Message Request'}</p>
             <p class="text-xs text-zinc-400 mt-1 max-w-xs">
-              Start a fresh conversation with ${escapeHtml(displayName)}. Private messages and chat photos expire after 24 hours.
+              ${isFriendUser
+                ? `Start a fresh conversation with ${escapeHtml(displayName)}. Private messages and chat photos expire after 24 hours.`
+                : `You aren't friends with ${escapeHtml(displayName)} yet. Any message you send will go to their Message Requests.`}
             </p>
           </div>
         `;
         return;
       }
 
-      container.innerHTML = msgs
+      container.innerHTML = reqBannerHtml + msgs
         .map((m) => {
           const isMe = m.sender === 'me';
           const ttlLabel = m.noExpire || isBot ? 'Retained · ∞' : formatRemaining(m.expiresAt);
@@ -2544,7 +2610,12 @@
       if (!state.messages[uid]) state.messages[uid] = [];
       state.messages[uid].push(msg);
 
-      if (payload.type === 'photo') {
+      const isFriend = isBot || (state.friendIds || []).includes(uid);
+      if (!isFriend) {
+        state.chatSubTab = 'requests';
+        const u = getProfileById(uid);
+        showToast(`Sent to ${u.name}'s Message Requests`);
+      } else if (payload.type === 'photo') {
         showToast('Private photo sent (expires in 24h)');
       }
 
@@ -3110,14 +3181,7 @@
       }
     }
 
-    document.getElementById('btn-sim-6h').addEventListener('click', () => advanceTime(6));
-    document.getElementById('btn-sim-24h').addEventListener('click', () => advanceTime(24));
-    document.getElementById('btn-reset-demo').addEventListener('click', () => {
-      state = buildInitialState();
-      saveState();
-      renderAll();
-      showToast('Demo reset to fresh 24h window');
-    });
+    // Simulator & demo reset controls removed
 
     setInterval(() => {
       const { purgedMsgs, purgedPosts } = purgeExpired();
@@ -3533,6 +3597,7 @@
 
       const p = getProfileById(state.viewingProfileId || 'me');
       const isMe = p.id === 'me';
+      const isFriend = isMe || (state.friendIds || []).includes(p.id);
       const activeNote = (state.notes || []).find((n) => n.userId === p.id);
       const likes = Array.isArray(p.likes) ? p.likes : [];
 
@@ -3593,18 +3658,22 @@
                     ${activeNote ? 'Edit 24h Note' : '+ 24h Note'}
                    </button>`
                 : `<button id="btn-back-my-profile" class="px-3 py-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-ink-700 text-xs text-zinc-300">My Profile</button>
-                   ${
-                     (state.friendIds || []).includes(p.id)
-                       ? `<span class="px-3 py-2 rounded-xl bg-ink-850 border border-blush-300/30 text-xs text-blush-200">Friends ✓</span>`
-                       : `<button data-add-friend="${p.id}" class="px-3.5 py-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-blush-300/40 text-xs font-medium text-blush-200 transition-colors">+ Add Friend</button>`
-                   }
+                   ${renderFriendActionButton(p.id)}
                    <button data-send-anon-to="${p.id}" class="px-3 py-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-blush-300/35 text-xs font-medium text-blush-200 transition-colors">💌 Anon</button>
-                   <button data-message-user="${p.id}" class="px-3.5 py-2 rounded-xl bg-blush-300 hover:bg-blush-200 text-ink-950 text-xs font-semibold transition-colors">Message</button>
-                   <button data-call-user="${p.id}" class="p-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-ink-700 text-blush-300" title="Audio Call"><i data-lucide="phone" class="w-4 h-4"></i></button>`
+                   <button data-message-user="${p.id}" class="px-3.5 py-2 rounded-xl bg-blush-300 hover:bg-blush-200 text-ink-950 text-xs font-semibold transition-colors">${isFriend ? 'Message' : 'Message Request'}</button>
+                   ${isFriend ? `<button data-call-user="${p.id}" class="p-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-ink-700 text-blush-300" title="Audio Call"><i data-lucide="phone" class="w-4 h-4"></i></button>` : ''}`
             }
           </div>
         </div>
 
+        ${
+          !isMe && !isFriend
+            ? `<div class="p-5 rounded-2xl bg-ink-950/80 border border-blush-300/25 text-center space-y-2">
+                <div class="text-xl">🔒</div>
+                <div class="text-sm font-semibold text-white">Friends-Only Profile</div>
+                <p class="text-xs text-zinc-400 max-w-md mx-auto">${escapeHtml(p.name)} has to accept your friend request before you can view their full profile, featured photos, and 24h updates. You can still send them a Message Request.</p>
+               </div>`
+            : `
         ${
           !isMe
             ? (() => {
@@ -3669,6 +3738,7 @@
                 </div>
               </div>`
             : ''
+        }`
         }
         </div>
       `;
@@ -3698,7 +3768,7 @@
       if (visibleVisitors.length === 0) {
         visitsList.innerHTML = `<p class="text-xs text-zinc-500 py-1">${
           isMe
-            ? 'No visible visitors yet. Click "+ Simulate Visit" to preview a member visiting your profile.'
+            ? 'No visible visitors yet.'
             : `No visible visitors on ${escapeHtml(p.name)}'s profile yet.`
         }</p>`;
       } else {
@@ -3721,7 +3791,9 @@
       // Render active 24h updates for this profile
       const userPosts = state.posts.filter((post) => post.authorId === p.id);
       document.getElementById('profile-posts-heading').textContent = isMe ? 'Your Active 24h Updates' : `${p.name}'s Active 24h Updates`;
-      if (userPosts.length === 0) {
+      if (!isMe && !isFriend) {
+        postsList.innerHTML = `<div class="bg-ink-900 border border-ink-700/80 rounded-2xl p-6 text-center text-xs text-zinc-400">Accept or send a friend request to see ${escapeHtml(p.name)}'s 24h updates.</div>`;
+      } else if (userPosts.length === 0) {
         postsList.innerHTML = `<div class="bg-ink-900 border border-ink-700/80 rounded-2xl p-6 text-center text-xs text-zinc-400">No active 24h updates right now.</div>`;
       } else {
         postsList.innerHTML = userPosts
@@ -4521,23 +4593,13 @@
         showToast(state.myProfile.visitStatusOn ? 'Visit status ON — others can see when you visit' : 'Visit status OFF — you visit profiles anonymously');
         return;
       }
-      if (e.target.closest('#btn-sim-visitor')) {
-        if (USERS.length === 0) { showToast('No other registered users yet'); return; }
-        const pick = USERS[Math.floor(Math.random() * USERS.length)];
-        const recorded = recordProfileVisit('me', pick.id);
-        saveState();
-        renderAll();
-        if (recorded) {
-          showToast(`${pick.name} visited your profile`);
-        } else {
-          showToast(`${pick.name} visited, but their visit status is OFF (hidden)`);
-        }
-        return;
-      }
       const msgBtn = e.target.closest('[data-message-user]');
       if (msgBtn) {
-        state.activeUserId = msgBtn.dataset.messageUser;
+        const targetId = msgBtn.dataset.messageUser;
+        state.activeUserId = targetId;
         state.activeTab = 'chat';
+        const isFriendTarget = targetId === 'bot' || (state.friendIds || []).includes(targetId);
+        state.chatSubTab = isFriendTarget ? 'direct' : 'requests';
         state.unread[state.activeUserId] = 0;
         saveState();
         renderAll();
@@ -4556,12 +4618,65 @@
     });
 
     // ==================== SEARCH & ADD FRIENDS ====================
+    function getFriendshipStatus(userId) {
+      if ((state.friendIds || []).includes(userId)) return 'friend';
+      if ((state.incomingFriendRequests || []).includes(userId)) return 'incoming';
+      if ((state.sentFriendRequests || []).includes(userId)) return 'requested';
+      return 'none';
+    }
+
+    function renderFriendActionButton(userId, extraAttrs = '') {
+      const st = getFriendshipStatus(userId);
+      if (st === 'friend') {
+        return `<span class="px-3 py-1.5 rounded-xl bg-ink-850 border border-blush-300/30 text-[11px] text-blush-200 shrink-0">Friends ✓</span>`;
+      }
+      if (st === 'incoming') {
+        return `<button data-accept-friend="${userId}" ${extraAttrs} class="px-3 py-1.5 rounded-xl bg-blush-300 hover:bg-blush-200 text-ink-950 text-[11px] font-semibold shrink-0 transition-colors">Accept Request</button>`;
+      }
+      if (st === 'requested') {
+        return `<span class="px-3 py-1.5 rounded-xl bg-ink-850 border border-blush-300/30 text-[11px] text-zinc-400 shrink-0">Requested ✓</span>`;
+      }
+      return `<button data-add-friend="${userId}" ${extraAttrs} class="px-3 py-1.5 rounded-xl bg-blush-300 hover:bg-blush-200 text-ink-950 text-[11px] font-semibold shrink-0 transition-colors">+ Add Friend</button>`;
+    }
+
     function renderDiscoverPeople() {
       const container = document.getElementById('discover-people-list');
       if (!container) return;
       const rawQ = (document.getElementById('discover-search-input').value || '').trim().toLowerCase();
       const q = rawQ.replace(/^@/, '');
       const friendIds = state.friendIds || [];
+      const incomingIds = state.incomingFriendRequests || [];
+
+      let incomingHtml = '';
+      if (!q && incomingIds.length > 0) {
+        incomingHtml = `
+          <div class="pb-3 mb-2 border-b border-ink-800 space-y-2">
+            <div class="text-[10px] uppercase tracking-wider text-blush-300 font-semibold">Friend Requests (${incomingIds.length})</div>
+            ${incomingIds.map((uid) => {
+              const u = getProfileById(uid);
+              return `
+                <div class="p-3 rounded-2xl bg-blush-300/10 border border-blush-300/30 flex items-center justify-between gap-3">
+                  <button data-visit-profile="${u.id}" data-close-discover="1" class="flex items-center gap-3 min-w-0 text-left group">
+                    ${avatarHtml(u, 'w-10 h-10 text-xs')}
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-sm font-medium text-white group-hover:text-blush-200 truncate">${escapeHtml(u.name)}</span>
+                        <span class="text-[11px] text-zinc-400 truncate">${escapeHtml(u.handle)}</span>
+                      </div>
+                      <p class="text-[11px] text-blush-200/80 truncate">Wants to be your friend</p>
+                    </div>
+                  </button>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button data-accept-friend="${u.id}" class="px-3 py-1.5 rounded-xl bg-blush-300 hover:bg-blush-200 text-ink-950 text-[11px] font-semibold transition-colors">Accept</button>
+                    <button data-decline-friend="${u.id}" class="px-2.5 py-1.5 rounded-xl bg-ink-850 hover:bg-ink-800 border border-ink-700 text-zinc-400 hover:text-rose-300 text-[11px] transition-colors">Decline</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
       const matches = USERS.filter((u) => {
         if (!q) return true;
         const likesStr = (u.likes || []).join(' ').toLowerCase();
@@ -4575,11 +4690,11 @@
       });
 
       if (sbUsersError) {
-        container.innerHTML = `<p class="text-xs text-rose-300 text-center py-8">Could not load members: ${escapeHtml(sbUsersError)}</p>`;
+        container.innerHTML = incomingHtml + `<p class="text-xs text-rose-300 text-center py-8">Could not load members: ${escapeHtml(sbUsersError)}</p>`;
         return;
       }
       if (matches.length === 0) {
-        container.innerHTML = `<p class="text-xs text-zinc-500 text-center py-8">${
+        container.innerHTML = incomingHtml + `<p class="text-xs text-zinc-500 text-center py-8">${
           USERS.length === 0
             ? 'No other members found in Supabase yet. Make sure your other account has logged in at least once and profiles can be read.'
             : (q ? `No members match "${escapeHtml(rawQ)}"` : 'No other registered members found yet.')
@@ -4587,7 +4702,7 @@
         return;
       }
 
-      container.innerHTML = matches
+      container.innerHTML = incomingHtml + matches
         .map((u) => {
           const isFriend = friendIds.includes(u.id);
           return `
@@ -4602,28 +4717,78 @@
                   <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(u.bio || '')}</p>
                 </div>
               </button>
-              ${
-                isFriend
-                  ? `<button data-message-user="${u.id}" data-close-discover="1" class="px-3 py-1.5 rounded-xl bg-ink-850 hover:bg-ink-800 border border-blush-300/30 text-[11px] font-medium text-blush-200 shrink-0">Message</button>`
-                  : `<button data-add-friend="${u.id}" class="px-3 py-1.5 rounded-xl bg-blush-300 hover:bg-blush-200 text-ink-950 text-[11px] font-semibold shrink-0 transition-colors">+ Add Friend</button>`
-              }
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${
+                  isFriend
+                    ? `<button data-message-user="${u.id}" data-close-discover="1" class="px-3 py-1.5 rounded-xl bg-ink-850 hover:bg-ink-800 border border-blush-300/30 text-[11px] font-medium text-blush-200 shrink-0">Message</button>`
+                    : renderFriendActionButton(u.id)
+                }
+              </div>
             </div>
           `;
         })
         .join('');
     }
 
-    function addFriend(userId) {
-      if (!state.friendIds) state.friendIds = [];
-      if (!state.friendIds.includes(userId)) {
-        state.friendIds.push(userId);
-        if (!state.messages[userId]) state.messages[userId] = [];
-        const u = getProfileById(userId);
-        saveState();
-        renderAll();
-        renderDiscoverPeople();
-        showToast(`Added ${u.name} as a friend`);
+    async function sendFriendRequest(userId) {
+      if (!state.sentFriendRequests) state.sentFriendRequests = [];
+      if ((state.friendIds || []).includes(userId) || state.sentFriendRequests.includes(userId)) return;
+      state.sentFriendRequests.push(userId);
+      const u = getProfileById(userId);
+      saveState();
+      renderAll();
+      renderDiscoverPeople();
+      if (typeof sb !== 'undefined' && sb && typeof sbUserId !== 'undefined' && sbUserId) {
+        const { error } = await sb.from('friendships').upsert({
+          requester_id: sbUserId,
+          addressee_id: userId,
+          status: 'pending',
+        }, { onConflict: 'requester_id,addressee_id' });
+        if (error) {
+          console.warn('Friend request error:', error);
+          showToast('Friend request error: ' + error.message);
+          return;
+        }
       }
+      showToast(`Friend request sent to ${u.name}`);
+    }
+
+    async function acceptFriendRequest(requesterId) {
+      if (!state.friendIds) state.friendIds = [];
+      if (!state.friendIds.includes(requesterId)) state.friendIds.push(requesterId);
+      state.incomingFriendRequests = (state.incomingFriendRequests || []).filter((id) => id !== requesterId);
+      if (!state.messages[requesterId]) state.messages[requesterId] = [];
+      const u = getProfileById(requesterId);
+      if (typeof sb !== 'undefined' && sb && typeof sbUserId !== 'undefined' && sbUserId) {
+        const { error } = await sb
+          .from('friendships')
+          .update({ status: 'accepted' })
+          .eq('requester_id', requesterId)
+          .eq('addressee_id', sbUserId);
+        if (error) {
+          console.warn('Accept friend error:', error);
+          showToast('Accept error: ' + error.message);
+        }
+      }
+      saveState();
+      renderAll();
+      renderDiscoverPeople();
+      showToast(`You and ${u.name} are now friends!`);
+    }
+
+    async function declineFriendRequest(requesterId) {
+      state.incomingFriendRequests = (state.incomingFriendRequests || []).filter((id) => id !== requesterId);
+      if (typeof sb !== 'undefined' && sb && typeof sbUserId !== 'undefined' && sbUserId) {
+        await sb
+          .from('friendships')
+          .delete()
+          .eq('requester_id', requesterId)
+          .eq('addressee_id', sbUserId);
+      }
+      saveState();
+      renderAll();
+      renderDiscoverPeople();
+      showToast('Friend request declined');
     }
 
     async function openAddFriendsModal() {
@@ -4632,13 +4797,15 @@
       document.getElementById('add-friends-modal').classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
       if (typeof loadSupabaseUsers === 'function') {
-        await loadSupabaseUsers();
+        await Promise.all([
+          loadSupabaseUsers(),
+          typeof loadSupabaseFriendships === 'function' ? loadSupabaseFriendships() : Promise.resolve(),
+        ]);
         renderDiscoverPeople();
         if (window.lucide) lucide.createIcons();
       }
     }
 
-    document.getElementById('btn-open-add-friends').addEventListener('click', openAddFriendsModal);
     document.getElementById('btn-nav-add-friends').addEventListener('click', openAddFriendsModal);
     document.getElementById('btn-close-add-friends').addEventListener('click', () => {
       document.getElementById('add-friends-modal').classList.add('hidden');
@@ -4660,7 +4827,17 @@
     document.addEventListener('click', (e) => {
       const addBtn = e.target.closest('[data-add-friend]');
       if (addBtn) {
-        addFriend(addBtn.dataset.addFriend);
+        sendFriendRequest(addBtn.dataset.addFriend);
+        return;
+      }
+      const acceptBtn = e.target.closest('[data-accept-friend]');
+      if (acceptBtn) {
+        acceptFriendRequest(acceptBtn.dataset.acceptFriend);
+        return;
+      }
+      const declineBtn = e.target.closest('[data-decline-friend]');
+      if (declineBtn) {
+        declineFriendRequest(declineBtn.dataset.declineFriend);
         return;
       }
       if (e.target.closest('[data-close-discover]')) {
@@ -5287,7 +5464,7 @@
             state.signedUp = true;
             saveState();
             await syncProfileToSupabase();
-            await Promise.all([loadSupabaseUsers(), loadSupabaseFeed(), loadSupabaseMessages()]);
+            await Promise.all([loadSupabaseUsers(), loadSupabaseFriendships(), loadSupabaseFeed(), loadSupabaseMessages()]);
             document.getElementById('signup-modal').classList.add('hidden');
             renderAll();
             showToast(`Welcome to Whispr, ${name}!`);
@@ -5315,7 +5492,7 @@
             state.signedUp = true;
             _origSaveState();
             await syncProfileToSupabase();
-            await Promise.all([loadSupabaseUsers(), loadSupabaseFeed(), loadSupabaseMessages()]);
+            await Promise.all([loadSupabaseUsers(), loadSupabaseFriendships(), loadSupabaseFeed(), loadSupabaseMessages()]);
             document.getElementById('signup-modal').classList.add('hidden');
             renderAll();
             showToast(`Welcome back, ${state.myProfile.name}!`);
@@ -6007,9 +6184,6 @@
               msgObj.text = row.content;
             }
             state.messages[otherId].push(msgObj);
-            if (row.sender_id !== sbUserId && !state.friendIds.includes(otherId)) {
-              state.friendIds.push(otherId);
-            }
             if (row.sender_id !== sbUserId && state.activeUserId !== otherId) {
               state.unread[otherId] = (state.unread[otherId] || 0) + 1;
             }
@@ -6027,6 +6201,46 @@
       }
     }
 
+    async function loadSupabaseFriendships() {
+      if (!sb || !sbUserId) return;
+      try {
+        const { data, error } = await sb
+          .from('friendships')
+          .select('requester_id, addressee_id, status')
+          .or(`requester_id.eq.${sbUserId},addressee_id.eq.${sbUserId}`);
+        if (error) {
+          console.warn('Supabase friendships load error:', error);
+          return;
+        }
+        if (!data) return;
+        const friends = [];
+        const incoming = [];
+        const sent = [];
+        for (const row of data) {
+          const otherId = row.requester_id === sbUserId ? row.addressee_id : row.requester_id;
+          if (row.status === 'accepted') {
+            if (!friends.includes(otherId)) friends.push(otherId);
+          } else if (row.status === 'pending') {
+            if (row.addressee_id === sbUserId) {
+              if (!incoming.includes(otherId)) incoming.push(otherId);
+            } else {
+              if (!sent.includes(otherId)) sent.push(otherId);
+            }
+          }
+        }
+        state.friendIds = friends;
+        state.incomingFriendRequests = incoming;
+        state.sentFriendRequests = sent;
+        _origSaveState();
+        renderAll();
+        if (!document.getElementById('add-friends-modal').classList.contains('hidden')) {
+          renderDiscoverPeople();
+        }
+      } catch (err) {
+        console.warn('Supabase friendships load skipped:', err);
+      }
+    }
+
     async function initSupabase() {
       if (!sb) return;
       try {
@@ -6037,11 +6251,14 @@
           document.getElementById('signup-modal').classList.add('hidden');
           await loadMyProfileFromSupabase(session.user);
           await syncProfileToSupabase();
-          await Promise.all([loadSupabaseUsers(), loadSupabaseFeed(), loadSupabaseMessages()]);
+          await Promise.all([loadSupabaseUsers(), loadSupabaseFriendships(), loadSupabaseFeed(), loadSupabaseMessages()]);
           renderAll();
           if (!window._whisprMsgPoll) {
             window._whisprMsgPoll = setInterval(() => {
-              if (sbUserId) loadSupabaseMessages();
+              if (sbUserId) {
+                loadSupabaseMessages();
+                loadSupabaseFriendships();
+              }
             }, 4000);
           }
           sb.channel('whispr-realtime')
@@ -6053,6 +6270,9 @@
             })
             .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => {
               loadSupabaseMessages();
+            })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'friendships' }, () => {
+              loadSupabaseFriendships();
             })
             .subscribe();
         } else {
