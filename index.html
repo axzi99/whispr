@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -5547,7 +5548,124 @@
       if (e.target.closest('#btn-open-chibi')) { chibiOpen(); return; }
     });
 
+    // --- Supabase Integration ---
+    const SUPABASE_URL = 'https://hjawyvhetymytlajymeo.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhqYXd5dmhldHlteXRsYWp5bWVvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4OTQ3NjgsImV4cCI6MjExMjQ3MDc2OH0.hHPI6ReIzWp5AlC8CQ0rvtJfNDYIGQb-lQSBhiyf9ac';
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+    let sbUserId = null;
+    const syncedPostIds = new Set();
+
+    async function syncProfileToSupabase() {
+      if (!sb || !sbUserId) return;
+      try {
+        const mp = state.myProfile || {};
+        const uname = (mp.handle || 'user_' + sbUserId.slice(0, 6)).replace(/^@/, '');
+        await sb.from('profiles').upsert({
+          id: sbUserId,
+          username: uname,
+          display_name: mp.name || 'You',
+          avatar_frame: mp.avatarFrame || 'none',
+          zodiac: mp.zodiac || null,
+          bio: mp.bio || null,
+          updated_at: new Date().toISOString()
+        });
+      } catch (err) {
+        console.warn('Supabase profile sync skipped:', err);
+      }
+    }
+
+    async function syncNewPostsToSupabase() {
+      if (!sb || !sbUserId) return;
+      try {
+        const myPosts = (state.posts || []).filter((p) => p.authorId === 'me' && !syncedPostIds.has(p.id) && !p.remoteId);
+        for (const p of myPosts) {
+          syncedPostIds.add(p.id);
+          const { data } = await sb.from('posts').insert({
+            user_id: sbUserId,
+            content: p.text || '',
+            image_url: p.photoUrl || null,
+            expires_at: new Date(p.expiresAt || (Date.now() + 86400000)).toISOString()
+          }).select('id').single();
+          if (data && data.id) p.remoteId = data.id;
+        }
+      } catch (err) {
+        console.warn('Supabase post sync skipped:', err);
+      }
+    }
+
+    async function loadSupabaseFeed() {
+      if (!sb) return;
+      try {
+        const { data } = await sb
+          .from('posts')
+          .select('id, user_id, content, image_url, created_at, expires_at, profiles(display_name, username)')
+          .gt('expires_at', new Date().toISOString())
+          .order('created_at', { ascending: false })
+          .limit(25);
+        if (!data || !data.length) return;
+        let added = 0;
+        for (const row of data) {
+          const exists = state.posts.some((p) => p.remoteId === row.id || p.id === 'sb_' + row.id);
+          if (!exists && row.user_id !== sbUserId) {
+            const name = row.profiles?.display_name || row.profiles?.username || 'Whispr User';
+            state.posts.push({
+              id: 'sb_' + row.id,
+              remoteId: row.id,
+              authorId: row.user_id,
+              authorName: name,
+              authorInitials: name.charAt(0).toUpperCase(),
+              text: row.content || '',
+              photoUrl: row.image_url || null,
+              createdAt: new Date(row.created_at).getTime(),
+              expiresAt: new Date(row.expires_at).getTime(),
+              likes: 0,
+              liked: false,
+              comments: []
+            });
+            added++;
+          }
+        }
+        if (added > 0) {
+          state.posts.sort((a, b) => b.createdAt - a.createdAt);
+          renderFeed();
+        }
+      } catch (err) {
+        console.warn('Supabase feed load skipped:', err);
+      }
+    }
+
+    const _origSaveState = saveState;
+    saveState = function () {
+      _origSaveState();
+      syncProfileToSupabase();
+      syncNewPostsToSupabase();
+    };
+
+    async function initSupabase() {
+      if (!sb) return;
+      try {
+        let { data: { session } } = await sb.auth.getSession();
+        if (!session) {
+          const res = await sb.auth.signInAnonymously();
+          session = res?.data?.session || null;
+        }
+        if (session && session.user) {
+          sbUserId = session.user.id;
+          await syncProfileToSupabase();
+          await loadSupabaseFeed();
+          sb.channel('whispr-public-posts')
+            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, () => {
+              loadSupabaseFeed();
+            })
+            .subscribe();
+        }
+      } catch (err) {
+        console.warn('Supabase init running in local mode:', err);
+      }
+    }
+
     renderAll();
+    initSupabase();
   </script>
 </body>
 </html>
