@@ -434,6 +434,9 @@
           <i data-lucide="archive" class="w-4 h-4"></i>
           <span id="nav-archive-count" class="hidden absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 flex items-center justify-center text-[10px] rounded-full bg-ink-800 border border-ink-600 text-blush-300 font-semibold">0</span>
         </button>
+        <button id="btn-nav-add-friends" type="button" aria-label="Find &amp; Add Friends" title="Find &amp; Add Friends" class="relative flex items-center justify-center p-2 sm:px-3 sm:py-2 rounded-full text-zinc-400 hover:text-blush-200 hover:bg-ink-850 transition-all shrink-0">
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+        </button>
         <button data-tab="notifications" aria-label="Alerts" title="Alerts" class="tab-btn relative flex items-center justify-center p-2 sm:px-3 sm:py-2 rounded-full transition-all shrink-0">
           <i data-lucide="bell" class="w-4 h-4"></i>
           <span id="nav-notif-badge" class="hidden absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 flex items-center justify-center text-[10px] rounded-full bg-blush-300 text-ink-950 font-semibold">0</span>
@@ -4570,7 +4573,9 @@
       });
 
       if (matches.length === 0) {
-        container.innerHTML = `<p class="text-xs text-zinc-500 text-center py-8">No members match "${escapeHtml(q)}"</p>`;
+        container.innerHTML = `<p class="text-xs text-zinc-500 text-center py-8">${
+          q ? `No members match "${escapeHtml(q)}"` : 'No other registered members found yet.'
+        }</p>`;
         return;
       }
 
@@ -4613,12 +4618,20 @@
       }
     }
 
-    document.getElementById('btn-open-add-friends').addEventListener('click', () => {
+    async function openAddFriendsModal() {
       document.getElementById('discover-search-input').value = '';
       renderDiscoverPeople();
       document.getElementById('add-friends-modal').classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
-    });
+      if (typeof loadSupabaseUsers === 'function') {
+        await loadSupabaseUsers();
+        renderDiscoverPeople();
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    document.getElementById('btn-open-add-friends').addEventListener('click', openAddFriendsModal);
+    document.getElementById('btn-nav-add-friends').addEventListener('click', openAddFriendsModal);
     document.getElementById('btn-close-add-friends').addEventListener('click', () => {
       document.getElementById('add-friends-modal').classList.add('hidden');
     });
@@ -5871,9 +5884,7 @@
             replies: [],
           };
         });
-        for (const u of USERS) {
-          if (!state.friendIds.includes(u.id)) state.friendIds.push(u.id);
-        }
+        if (!Array.isArray(state.friendIds)) state.friendIds = [];
         renderAll();
       } catch (err) {
         console.warn('Supabase users load skipped:', err);
@@ -5940,6 +5951,9 @@
               msgObj.text = row.content;
             }
             state.messages[otherId].push(msgObj);
+            if (row.sender_id !== sbUserId && !state.friendIds.includes(otherId)) {
+              state.friendIds.push(otherId);
+            }
             if (row.sender_id !== sbUserId && state.activeUserId !== otherId) {
               state.unread[otherId] = (state.unread[otherId] || 0) + 1;
             }
