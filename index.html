@@ -4559,14 +4559,16 @@
     function renderDiscoverPeople() {
       const container = document.getElementById('discover-people-list');
       if (!container) return;
-      const q = (document.getElementById('discover-search-input').value || '').trim().toLowerCase();
+      const rawQ = (document.getElementById('discover-search-input').value || '').trim().toLowerCase();
+      const q = rawQ.replace(/^@/, '');
       const friendIds = state.friendIds || [];
       const matches = USERS.filter((u) => {
         if (!q) return true;
         const likesStr = (u.likes || []).join(' ').toLowerCase();
+        const handleClean = (u.handle || '').toLowerCase().replace(/^@/, '');
         return (
-          u.name.toLowerCase().includes(q) ||
-          u.handle.toLowerCase().includes(q) ||
+          (u.name || '').toLowerCase().includes(q) ||
+          handleClean.includes(q) ||
           (u.bio || '').toLowerCase().includes(q) ||
           likesStr.includes(q)
         );
@@ -4635,7 +4637,19 @@
     document.getElementById('btn-close-add-friends').addEventListener('click', () => {
       document.getElementById('add-friends-modal').classList.add('hidden');
     });
-    document.getElementById('discover-search-input').addEventListener('input', renderDiscoverPeople);
+    let discoverSearchTimer = null;
+    document.getElementById('discover-search-input').addEventListener('input', () => {
+      renderDiscoverPeople();
+      clearTimeout(discoverSearchTimer);
+      const q = (document.getElementById('discover-search-input').value || '').trim().replace(/^@/, '');
+      discoverSearchTimer = setTimeout(async () => {
+        if (typeof loadSupabaseUsers === 'function') {
+          await loadSupabaseUsers(q);
+          renderDiscoverPeople();
+          if (window.lucide) lucide.createIcons();
+        }
+      }, 250);
+    });
 
     document.addEventListener('click', (e) => {
       const addBtn = e.target.closest('[data-add-friend]');
@@ -5291,18 +5305,10 @@
               return;
             }
             sbUserId = data.user.id;
-            const { data: prof } = await sb.from('profiles').select('*').eq('id', sbUserId).maybeSingle();
-            if (prof) {
-              state.myProfile.name = prof.display_name || state.myProfile.name;
-              state.myProfile.handle = prof.username ? '@' + prof.username.replace(/^@/, '') : state.myProfile.handle;
-              state.myProfile.initials = (state.myProfile.name || 'Y').charAt(0).toUpperCase();
-              if (prof.avatar_url) state.myProfile.avatarUrl = prof.avatar_url;
-              if (prof.zodiac) state.myProfile.zodiac = prof.zodiac;
-              if (prof.bio !== null && prof.bio !== undefined) state.myProfile.bio = prof.bio;
-              if (prof.avatar_frame) state.myProfile.avatarFrame = prof.avatar_frame;
-            }
+            await loadMyProfileFromSupabase(data.user);
             state.signedUp = true;
-            saveState();
+            _origSaveState();
+            await syncProfileToSupabase();
             await Promise.all([loadSupabaseUsers(), loadSupabaseFeed(), loadSupabaseMessages()]);
             document.getElementById('signup-modal').classList.add('hidden');
             renderAll();
@@ -5321,8 +5327,10 @@
       if (e.target.closest('#btn-header-logout')) {
         if (sb) await sb.auth.signOut();
         sbUserId = null;
-        state.signedUp = false;
-        saveState();
+        USERS = [];
+        state = buildInitialState();
+        _origSaveState();
+        renderAll();
         renderSignupZodiacGrid();
         setAuthMode('login');
         document.getElementById('signup-modal').classList.remove('hidden');
@@ -5854,23 +5862,32 @@
       syncNewPostsToSupabase();
     };
 
-    async function loadSupabaseUsers() {
+    async function loadSupabaseUsers(searchQuery = '') {
       if (!sb || !sbUserId) return;
       try {
-        const { data } = await sb
+        let query = sb
           .from('profiles')
-          .select('id, username, display_name, avatar_url, avatar_frame, zodiac, bio')
+          .select('*')
           .neq('id', sbUserId)
-          .order('updated_at', { ascending: false })
-          .limit(50);
+          .limit(100);
+        const cleanQ = (searchQuery || '').trim().replace(/^@/, '');
+        if (cleanQ) {
+          query = query.or(`username.ilike.%${cleanQ}%,display_name.ilike.%${cleanQ}%`);
+        }
+        const { data, error } = await query;
+        if (error) {
+          console.warn('Supabase users query error:', error);
+          return;
+        }
         if (!data) return;
-        USERS = data.map((row) => {
-          const name = row.display_name || row.username || 'Whispr User';
+        const mapped = data.map((row) => {
+          const rawName = row.display_name || row.username || 'Whispr User';
+          const rawHandle = (row.username || 'user').replace(/^@/, '');
           return {
             id: row.id,
-            name,
-            handle: '@' + (row.username || 'user'),
-            initials: name.charAt(0).toUpperCase(),
+            name: rawName,
+            handle: '@' + rawHandle,
+            initials: rawName.charAt(0).toUpperCase(),
             zodiac: row.zodiac || 'Pisces',
             online: true,
             visitStatusOn: true,
@@ -5884,6 +5901,13 @@
             replies: [],
           };
         });
+        if (cleanQ) {
+          const byId = new Map(USERS.map((u) => [u.id, u]));
+          for (const u of mapped) byId.set(u.id, u);
+          USERS = Array.from(byId.values());
+        } else {
+          USERS = mapped;
+        }
         if (!Array.isArray(state.friendIds)) state.friendIds = [];
         renderAll();
       } catch (err) {
