@@ -3358,11 +3358,17 @@
       saveState();
       renderAll();
       showToast('Archived — hidden from others & moved to Expired');
-      if (post.remoteId && typeof sb !== 'undefined' && sb && sbUserId) {
+      if (typeof sb !== 'undefined' && sb && sbUserId) {
         try {
-          const { data: delRows, error: delErr } = await sb.from('posts').delete().eq('id', post.remoteId).eq('user_id', sbUserId).select('id');
-          if (delErr || !delRows || delRows.length === 0) {
-            await sb.from('posts').update({ expires_at: new Date(Date.now() - 1000).toISOString() }).eq('id', post.remoteId).eq('user_id', sbUserId);
+          if (!post.remoteId && typeof syncNewPostsToSupabase === 'function') {
+            await syncNewPostsToSupabase();
+          }
+          const targetRemoteId = post.remoteId || (String(post.id || '').startsWith('sb_') ? String(post.id).slice(3) : null);
+          if (targetRemoteId) {
+            const { data: delRows, error: delErr } = await sb.from('posts').delete().eq('id', targetRemoteId).eq('user_id', sbUserId).select('id');
+            if (delErr || !delRows || delRows.length === 0) {
+              await sb.from('posts').update({ expires_at: new Date(Date.now() - 1000).toISOString() }).eq('id', targetRemoteId).eq('user_id', sbUserId);
+            }
           }
         } catch (err) {
           console.warn('Archive remote expire error:', err);
@@ -7055,8 +7061,16 @@
             .limit(25);
           data = res2.data;
         }
-        if (!data || !data.length) return;
+        if (error || !Array.isArray(data)) return;
         let changed = false;
+        const activeRemoteIds = new Set(data.map((r) => r.id));
+        const beforeLen = state.posts.length;
+        state.posts = (state.posts || []).filter((p) => {
+          const rid = p.remoteId || (String(p.id || '').startsWith('sb_') ? String(p.id).slice(3) : null);
+          if (rid && !activeRemoteIds.has(rid)) return false;
+          return true;
+        });
+        if (state.posts.length !== beforeLen) changed = true;
         for (const row of data) {
           const archivedIds = Array.isArray(state.archivedPostIds) ? state.archivedPostIds : [];
           if (archivedIds.includes(row.id) || archivedIds.includes('sb_' + row.id)) continue;
@@ -7646,6 +7660,7 @@
             window._whisprMsgPoll = setInterval(() => {
               if (sbUserId) {
                 loadSupabaseMessages();
+                loadSupabaseFeed();
                 loadSupabaseFriendships();
                 loadSupabaseProfileVisits();
                 loadSupabaseNotifications();
