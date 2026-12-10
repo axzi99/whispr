@@ -2164,8 +2164,9 @@
                     <div class="text-[10px] opacity-75">${st.sub}</div>
                   </div>
                 </div>`;
+            const animCls = (Date.now() - (m.createdAt || 0)) < 2500 ? 'msg-enter' : '';
             return `
-              <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} msg-enter">
+              <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} ${animCls}">
                 ${stickerInner}
                 <span class="text-[10px] text-zinc-500 mt-1 px-1">${formatRemaining(m.expiresAt || anonItem.expiresAt)}</span>
               </div>
@@ -2176,8 +2177,9 @@
             : m.type === 'voice'
             ? `<div class="text-xs">🎤 Voice note · ${escapeHtml(m.duration || '0:04')}</div>`
             : `<p class="text-sm leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(m.text)}</p>`;
+          const animCls = (Date.now() - (m.createdAt || 0)) < 2500 ? 'msg-enter' : '';
           return `
-            <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} msg-enter">
+            <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} ${animCls}">
               <div class="max-w-[82%] sm:max-w-[70%] rounded-2xl px-3.5 py-2.5 ${isMe ? 'bg-blush-300 text-ink-950 rounded-br-sm' : 'bg-ink-800 text-zinc-100 border border-ink-700/80 rounded-bl-sm'}">
                 ${inner}
               </div>
@@ -2264,7 +2266,15 @@
       }
 
       const container = document.getElementById('messages-container');
+      const prevScrollTop = container.scrollTop;
+      const wasNearBottom = (container.scrollHeight - container.scrollTop - container.clientHeight) < 80;
+      const prevThreadKey = container.dataset.threadKey || '';
+      const prevThreadLen = parseInt(container.dataset.threadLen || '0', 10);
       const msgs = state.messages[user.id] || [];
+      const threadChanged = prevThreadKey !== user.id;
+      const hasNewMsgs = msgs.length > prevThreadLen;
+      container.dataset.threadKey = user.id;
+      container.dataset.threadLen = String(msgs.length);
       const reqBannerHtml = !isFriendUser ? `
         <div class="mb-3 p-3 rounded-2xl bg-ink-900/90 border border-blush-300/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div class="min-w-0">
@@ -2310,8 +2320,9 @@
             : '';
 
           if (m.type === 'call') {
+            const animClsCall = (Date.now() - (m.createdAt || 0)) < 2500 ? 'msg-enter' : '';
             return `
-              <div class="flex justify-center msg-enter">
+              <div class="flex justify-center ${animClsCall}">
                 <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-ink-850 border border-ink-700 text-[11px] text-blush-200">
                   <i data-lucide="phone" class="w-3 h-3 text-blush-300"></i>
                   <span>${escapeHtml(m.text)}</span>
@@ -2364,8 +2375,9 @@
                     <div class="text-[10px] opacity-75">${st.sub}</div>
                   </div>
                 </div>`;
+            const animCls = (Date.now() - (m.createdAt || 0)) < 2500 ? 'msg-enter' : '';
             return `
-              <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} msg-enter">
+              <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} ${animCls}">
                 ${stickerInner}
                 <div class="flex items-center gap-2 mt-1 px-1 text-[10px] text-zinc-500">
                   ${statusHtml}
@@ -2375,8 +2387,9 @@
             `;
           }
 
+          const animCls = (Date.now() - (m.createdAt || 0)) < 2500 ? 'msg-enter' : '';
           return `
-            <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} msg-enter">
+            <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} ${animCls}">
               <div class="max-w-[82%] sm:max-w-[70%] rounded-2xl px-3.5 py-2.5 ${
                 isMe
                   ? `${themeMeta.bubbleMe} rounded-br-sm`
@@ -2397,7 +2410,45 @@
         })
         .join('');
 
-      container.scrollTop = container.scrollHeight;
+      if (threadChanged || hasNewMsgs || wasNearBottom) {
+        container.scrollTop = container.scrollHeight;
+      } else {
+        container.scrollTop = prevScrollTop;
+      }
+    }
+
+    function extractTaggedUsers(rawText) {
+      if (!rawText) return [];
+      const mentions = Array.from(rawText.matchAll(/@([a-zA-Z0-9._]+)/g)).map((m) => m[1].toLowerCase());
+      if (!mentions.length) return [];
+      const seen = new Set();
+      const matched = [];
+      for (const u of USERS) {
+        const cleanHandle = (u.handle || '').replace(/^@/, '').toLowerCase();
+        const cleanName = (u.name || '').toLowerCase().replace(/\s+/g, '');
+        if ((mentions.includes(cleanHandle) || mentions.includes(cleanName)) && !seen.has(u.id)) {
+          seen.add(u.id);
+          matched.push(u);
+        }
+      }
+      return matched;
+    }
+
+    function formatTaggedText(rawText) {
+      if (!rawText) return '';
+      const escaped = escapeHtml(rawText);
+      return escaped.replace(/@([a-zA-Z0-9._]+)/g, (full, token) => {
+        const low = token.toLowerCase();
+        const myHandle = (state.myProfile.handle || '').replace(/^@/, '').toLowerCase();
+        if (low === myHandle) {
+          return `<button type="button" data-visit-profile="me" class="text-blush-300 font-medium hover:underline">${full}</button>`;
+        }
+        const u = USERS.find((x) => (x.handle || '').replace(/^@/, '').toLowerCase() === low || (x.name || '').toLowerCase().replace(/\s+/g, '') === low);
+        if (u) {
+          return `<button type="button" data-visit-profile="${u.id}" class="text-blush-300 font-medium hover:underline">${full}</button>`;
+        }
+        return `<span class="text-blush-200 font-medium">${full}</span>`;
+      });
     }
 
     function renderFeed() {
@@ -2419,13 +2470,9 @@
             <article class="bg-ink-900 border border-ink-700/80 rounded-2xl overflow-hidden">
               <div class="p-4 flex items-center justify-between">
                 <button data-visit-profile="${p.authorId}" class="flex items-center gap-2.5 text-left group">
-                  <div class="w-9 h-9 rounded-full ${
-                    p.authorId === 'me' ? 'bg-blush-300 text-ink-950' : 'bg-ink-800 text-blush-200 border border-ink-700'
-                  } flex items-center justify-center font-semibold text-xs overflow-hidden group-hover:border-blush-300 transition-colors">
-                    ${p.authorId === 'me' && state.myProfile.avatarUrl ? `<img src="${state.myProfile.avatarUrl}" class="w-full h-full object-cover" />` : p.authorInitials}
-                  </div>
+                  ${avatarHtml(getProfileById(p.authorId), 'w-9 h-9 text-xs')}
                   <div>
-                    <div class="text-sm font-semibold text-white group-hover:text-blush-200 transition-colors">${escapeHtml(p.authorId === 'me' ? state.myProfile.name : p.authorName)}</div>
+                    <div class="text-sm font-semibold text-white group-hover:text-blush-200 transition-colors">${escapeHtml(p.authorId === 'me' ? state.myProfile.name : (getProfileById(p.authorId).name || p.authorName))}</div>
                     <div class="text-[11px] text-zinc-500">${formatTimeAgo(p.createdAt)}</div>
                   </div>
                 </button>
@@ -2434,7 +2481,7 @@
                   ${ttlLabel}
                 </span>
               </div>
-              ${p.text ? `<p class="px-4 pb-3 text-sm text-zinc-200 leading-relaxed">${escapeHtml(p.text)}</p>` : ''}
+              ${p.text ? `<p class="px-4 pb-3 text-sm text-zinc-200 leading-relaxed">${formatTaggedText(p.text)}</p>` : ''}
               ${
                 p.photoUrl
                   ? `<div class="bg-ink-950 border-y border-ink-800">
@@ -2469,7 +2516,7 @@
                 })()}
               </div>
               <div class="px-4 pb-3 pt-1 border-t border-ink-800/60 space-y-2">
-                ${(p.comments || []).map((c) => `<div class="text-xs text-zinc-300"><strong class="text-blush-200">${escapeHtml(c.author)}:</strong> ${escapeHtml(c.text)}</div>`).join('')}
+                ${(p.comments || []).map((c) => `<div class="text-xs text-zinc-300"><strong class="text-blush-200">${escapeHtml(c.author)}:</strong> ${formatTaggedText(c.text)}</div>`).join('')}
                 <div class="flex items-center gap-2 pt-1">
                   <input data-comment-input="${p.id}" type="text" placeholder="Add a comment..." class="flex-1 bg-ink-950 border border-ink-800 rounded-xl px-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-blush-300/60" />
                   <button data-send-comment="${p.id}" class="px-3 py-1.5 rounded-xl bg-ink-850 hover:bg-ink-800 border border-ink-700 text-[11px] font-medium text-blush-200">Post</button>
@@ -3117,6 +3164,11 @@
       document.getElementById('feed-photo-preview-wrap').classList.add('hidden');
       saveState();
       renderAll();
+      extractTaggedUsers(text).forEach((tu) => {
+        if (typeof pushRemoteNotification === 'function') {
+          pushRemoteNotification(tu.id, 'tag', 'tagged you in a 24h update');
+        }
+      });
       completeGlobalDailyTask('post', 'Post Update/Note');
       showToast('Update posted (expires in 24h)');
     });
@@ -3147,7 +3199,22 @@
       const post = state.posts.find((p) => p.id === pid);
       if (!post) return;
       post.liked = !post.liked;
-      post.likes = Math.max(0, (post.likes || 0) + (post.liked ? 1 : -1));
+      if (!Array.isArray(post.likedBy)) post.likedBy = [];
+      const myUid = (typeof sbUserId !== 'undefined' && sbUserId) ? sbUserId : 'me';
+      if (post.liked) {
+        if (!post.likedBy.includes(myUid)) post.likedBy.push(myUid);
+      } else {
+        post.likedBy = post.likedBy.filter((id) => id !== myUid);
+      }
+      post.likes = post.likedBy.length;
+      if (post.remoteId && typeof sb !== 'undefined' && sb && sbUserId) {
+        sb.from('posts').update({ liked_by: post.likedBy }).eq('id', post.remoteId).then(({ error }) => {
+          if (error) console.warn('Like sync error:', error);
+        });
+        if (post.liked && post.authorId !== 'me' && typeof pushRemoteNotification === 'function') {
+          pushRemoteNotification(post.authorId, 'like', 'liked your 24h update', post.remoteId);
+        }
+      }
       saveState();
       renderFeed();
       if (state.activeTab === 'profile') renderProfileView();
@@ -3652,6 +3719,9 @@
           visited_at: new Date().toISOString(),
         }, { onConflict: 'visitor_id,visited_id' }).then(({ error }) => {
           if (error) console.warn('Profile visit sync error:', error);
+          else if (typeof pushRemoteNotification === 'function') {
+            pushRemoteNotification(targetProfileId, 'visit', 'visited your profile');
+          }
         });
       }
       return true;
@@ -3964,10 +4034,16 @@
             return `
             <div class="bg-ink-900 border border-ink-700/80 rounded-2xl overflow-hidden">
               <div class="px-4 py-3 flex items-center justify-between text-xs text-zinc-400">
-                <span>${formatTimeAgo(post.createdAt)}</span>
+                <div class="flex items-center gap-2.5">
+                  ${avatarHtml(p, 'w-8 h-8 text-xs')}
+                  <div>
+                    <div class="text-xs font-semibold text-white">${escapeHtml(p.name)}</div>
+                    <div class="text-[10px] text-zinc-500">${formatTimeAgo(post.createdAt)}</div>
+                  </div>
+                </div>
                 <span class="text-blush-200">${formatRemaining(post.expiresAt)}</span>
               </div>
-              ${post.text ? `<p class="px-4 pb-3 text-sm text-zinc-200">${escapeHtml(post.text)}</p>` : ''}
+              ${post.text ? `<p class="px-4 pb-3 text-sm text-zinc-200">${formatTaggedText(post.text)}</p>` : ''}
               ${post.photoUrl ? `<img src="${post.photoUrl}" class="w-full aspect-square object-cover border-t border-ink-800" />` : ''}
               <div class="px-4 py-2.5 flex items-center justify-between text-xs text-zinc-400 border-t border-ink-800/60">
                 <button data-like-post="${post.id}" class="flex items-center gap-1.5 transition-colors ${
@@ -3986,7 +4062,7 @@
                 </button>
               </div>
               <div class="px-4 pb-3 pt-2 border-t border-ink-800/60 space-y-2">
-                ${(post.comments || []).map((c) => `<div class="text-xs text-zinc-300"><strong class="text-blush-200">${escapeHtml(c.author)}:</strong> ${escapeHtml(c.text)}</div>`).join('')}
+                ${(post.comments || []).map((c) => `<div class="text-xs text-zinc-300"><strong class="text-blush-200">${escapeHtml(c.author)}:</strong> ${formatTaggedText(c.text)}</div>`).join('')}
                 <div class="flex items-center gap-2 pt-1">
                   <input data-comment-input="${post.id}" type="text" placeholder="Add a comment..." class="flex-1 bg-ink-950 border border-ink-800 rounded-xl px-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-blush-300/60" />
                   <button data-send-comment="${post.id}" class="px-3 py-1.5 rounded-xl bg-ink-850 hover:bg-ink-800 border border-ink-700 text-[11px] font-medium text-blush-200">Post</button>
@@ -4926,6 +5002,9 @@
           return;
         }
       }
+      if (typeof pushRemoteNotification === 'function') {
+        pushRemoteNotification(userId, 'friend_request', 'sent you a friend request');
+      }
       showToast(`Friend request sent to ${u.name}`);
     }
 
@@ -4949,6 +5028,9 @@
       saveState();
       renderAll();
       renderDiscoverPeople();
+      if (typeof pushRemoteNotification === 'function') {
+        pushRemoteNotification(requesterId, 'friend_accept', 'accepted your friend request');
+      }
       showToast(`You and ${u.name} are now friends!`);
     }
 
@@ -5683,7 +5765,7 @@
             state.signedUp = true;
             saveState();
             await syncProfileToSupabase();
-            await Promise.all([loadSupabaseUsers(), loadSupabaseFriendships(), loadSupabaseFeed(), loadSupabaseMessages(), loadSupabaseProfileVisits()]);
+            await Promise.all([loadSupabaseUsers(), loadSupabaseFriendships(), loadSupabaseFeed(), loadSupabaseMessages(), loadSupabaseProfileVisits(), loadSupabaseNotifications()]);
             document.getElementById('signup-modal').classList.add('hidden');
             renderAll();
             showToast(`Welcome to Whispr, ${name}!`);
@@ -5711,7 +5793,7 @@
             state.signedUp = true;
             _origSaveState();
             await syncProfileToSupabase();
-            await Promise.all([loadSupabaseUsers(), loadSupabaseFriendships(), loadSupabaseFeed(), loadSupabaseMessages(), loadSupabaseProfileVisits()]);
+            await Promise.all([loadSupabaseUsers(), loadSupabaseFriendships(), loadSupabaseFeed(), loadSupabaseMessages(), loadSupabaseProfileVisits(), loadSupabaseNotifications()]);
             document.getElementById('signup-modal').classList.add('hidden');
             renderAll();
             showToast(`Welcome back, ${state.myProfile.name}!`);
@@ -5914,17 +5996,20 @@
         const post = state.posts.find((p) => p.id === pid);
         if (post) {
           if (!post.comments) post.comments = [];
-          post.comments.push({ id: 'c_' + Date.now(), author: state.myProfile.name || 'You', text });
-          if (post.authorId !== 'me') {
-            state.notifications.unshift({
-              id: 'nt_' + Date.now(),
-              type: 'comment',
-              actorId: post.authorId,
-              text: `replied to your comment on their update`,
-              createdAt: simNow(),
-              read: false,
+          post.comments.push({ id: 'c_' + Date.now(), authorId: (typeof sbUserId !== 'undefined' && sbUserId) || 'me', author: state.myProfile.name || 'You', text, createdAt: Date.now() });
+          if (post.remoteId && typeof sb !== 'undefined' && sb && sbUserId) {
+            sb.from('posts').update({ comments: post.comments }).eq('id', post.remoteId).then(({ error }) => {
+              if (error) console.warn('Comment sync error:', error);
             });
           }
+          if (post.authorId !== 'me' && typeof pushRemoteNotification === 'function') {
+            pushRemoteNotification(post.authorId, 'comment', 'commented on your 24h update', post.remoteId || null);
+          }
+          extractTaggedUsers(text).forEach((tu) => {
+            if (tu.id !== post.authorId && typeof pushRemoteNotification === 'function') {
+              pushRemoteNotification(tu.id, 'tag', 'tagged you in a comment', post.remoteId || null);
+            }
+          });
           saveState();
           renderAll();
         }
@@ -5939,6 +6024,9 @@
       }
       if (e.target.closest('#btn-mark-notifs-read')) {
         (state.notifications || []).forEach((n) => (n.read = true));
+        if (typeof sb !== 'undefined' && sb && typeof sbUserId !== 'undefined' && sbUserId) {
+          sb.from('notifications').update({ read: true }).eq('recipient_id', sbUserId).eq('read', false).then(() => {});
+        }
         saveState();
         renderAll();
         showToast('All notifications marked read');
@@ -6203,6 +6291,10 @@
           note_text: myNote ? myNote.text : null,
           note_expires_at: myNote && myNote.expiresAt ? new Date(myNote.expiresAt).toISOString() : null,
           visit_status_on: mp.visitStatusOn !== false,
+          featured_photos: Array.isArray(mp.featuredPhotos) ? mp.featuredPhotos : ['', '', '', ''],
+          header_url: mp.headerUrl || null,
+          header_style: mp.headerStyle || null,
+          chibi: mp.chibi || null,
           updated_at: new Date().toISOString()
         };
         let { error } = await sb.from('profiles').upsert(fullPayload);
@@ -6258,17 +6350,28 @@
     async function loadSupabaseFeed() {
       if (!sb) return;
       try {
-        const { data } = await sb
+        let { data, error } = await sb
           .from('posts')
-          .select('id, user_id, content, image_url, created_at, expires_at, profiles(display_name, username)')
+          .select('id, user_id, content, image_url, liked_by, comments, created_at, expires_at, profiles(display_name, username)')
           .gt('expires_at', new Date().toISOString())
           .order('created_at', { ascending: false })
           .limit(25);
+        if (error && /(liked_by|comments)/i.test(error.message || '')) {
+          const res2 = await sb
+            .from('posts')
+            .select('id, user_id, content, image_url, created_at, expires_at, profiles(display_name, username)')
+            .gt('expires_at', new Date().toISOString())
+            .order('created_at', { ascending: false })
+            .limit(25);
+          data = res2.data;
+        }
         if (!data || !data.length) return;
-        let added = 0;
+        let changed = false;
         for (const row of data) {
-          const exists = state.posts.some((p) => p.remoteId === row.id || p.id === 'sb_' + row.id);
-          if (!exists) {
+          const likedBy = Array.isArray(row.liked_by) ? row.liked_by : [];
+          const comments = Array.isArray(row.comments) ? row.comments : [];
+          const existing = state.posts.find((p) => p.remoteId === row.id || p.id === 'sb_' + row.id);
+          if (!existing) {
             const isMine = row.user_id === sbUserId;
             const name = isMine ? (state.myProfile.name || 'You') : (row.profiles?.display_name || row.profiles?.username || 'Whispr User');
             state.posts.push({
@@ -6281,16 +6384,30 @@
               photoUrl: row.image_url || null,
               createdAt: new Date(row.created_at).getTime(),
               expiresAt: new Date(row.expires_at).getTime(),
-              likes: 0,
-              liked: false,
-              comments: []
+              likedBy,
+              likes: likedBy.length,
+              liked: sbUserId ? likedBy.includes(sbUserId) : false,
+              comments
             });
-            added++;
+            changed = true;
+          } else {
+            if (Array.isArray(row.liked_by) && JSON.stringify(existing.likedBy || []) !== JSON.stringify(likedBy)) {
+              existing.likedBy = likedBy;
+              existing.likes = likedBy.length;
+              existing.liked = sbUserId ? likedBy.includes(sbUserId) : false;
+              changed = true;
+            }
+            if (Array.isArray(row.comments) && JSON.stringify(existing.comments || []) !== JSON.stringify(comments)) {
+              existing.comments = comments;
+              changed = true;
+            }
           }
         }
-        if (added > 0) {
+        if (changed) {
           state.posts.sort((a, b) => b.createdAt - a.createdAt);
           renderFeed();
+          if (state.activeTab === 'profile') renderProfileView();
+          if (window.lucide) lucide.createIcons();
         }
       } catch (err) {
         console.warn('Supabase feed load skipped:', err);
@@ -6340,6 +6457,10 @@
             visitStatusOn: row.visit_status_on !== false,
             avatarUrl: row.avatar_url || '',
             avatarFrame: row.avatar_frame || 'none',
+            headerUrl: row.header_url || '',
+            headerStyle: row.header_style || { bg: 'petals', border: 'shimmer', sparkles: true },
+            chibi: row.chibi || { style: 'cat', color: '#F7B2C9', expr: 'happy', acc: 'sakura' },
+            featuredPhotos: Array.isArray(row.featured_photos) ? row.featured_photos : ['', '', '', ''],
             bio: row.bio || '',
             likes: [],
             location: '',
@@ -6366,6 +6487,7 @@
             }
           }
         }
+        const prevUsersSig = JSON.stringify(USERS);
         if (cleanQ) {
           const byId = new Map(USERS.map((u) => [u.id, u]));
           for (const u of mapped) byId.set(u.id, u);
@@ -6374,7 +6496,9 @@
           USERS = mapped;
         }
         if (!Array.isArray(state.friendIds)) state.friendIds = [];
-        renderAll();
+        if (JSON.stringify(USERS) !== prevUsersSig) {
+          renderAll();
+        }
       } catch (err) {
         console.warn('Supabase users load skipped:', err);
       }
@@ -6586,16 +6710,81 @@
             }
           }
         }
+        const prevSig = JSON.stringify([state.friendIds || [], state.incomingFriendRequests || [], state.sentFriendRequests || []]);
+        const nextSig = JSON.stringify([friends, incoming, sent]);
         state.friendIds = friends;
         state.incomingFriendRequests = incoming;
         state.sentFriendRequests = sent;
-        _origSaveState();
-        renderAll();
+        if (prevSig !== nextSig) {
+          _origSaveState();
+          renderAll();
+        }
         if (!document.getElementById('add-friends-modal').classList.contains('hidden')) {
           renderDiscoverPeople();
         }
       } catch (err) {
         console.warn('Supabase friendships load skipped:', err);
+      }
+    }
+
+    let hasInitialNotifsLoaded = false;
+
+    async function pushRemoteNotification(recipientId, type, text, postId = null) {
+      if (!sb || !sbUserId || !recipientId || recipientId === 'me' || recipientId === sbUserId) return;
+      try {
+        await sb.from('notifications').insert({
+          recipient_id: recipientId,
+          actor_id: sbUserId,
+          type,
+          text,
+          post_id: postId,
+          read: false,
+        });
+      } catch (err) {
+        console.warn('Notification insert skipped:', err);
+      }
+    }
+
+    async function loadSupabaseNotifications() {
+      if (!sb || !sbUserId) return;
+      try {
+        const { data, error } = await sb
+          .from('notifications')
+          .select('id, actor_id, type, text, post_id, read, created_at')
+          .eq('recipient_id', sbUserId)
+          .order('created_at', { ascending: false })
+          .limit(50);
+        if (error) {
+          console.warn('Supabase notifications load error:', error);
+          return;
+        }
+        if (!data) return;
+        const mapped = data.map((row) => ({
+          id: 'sbn_' + row.id,
+          remoteId: row.id,
+          type: row.type || 'like',
+          actorId: row.actor_id,
+          text: row.text || '',
+          postId: row.post_id || null,
+          read: Boolean(row.read),
+          createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
+        }));
+        const prevIds = new Set((state.notifications || []).map((n) => n.id));
+        const hasNewUnread = hasInitialNotifsLoaded && mapped.some((n) => !n.read && !prevIds.has(n.id));
+        const prevSig = JSON.stringify(state.notifications || []);
+        state.notifications = mapped;
+        hasInitialNotifsLoaded = true;
+        if (hasNewUnread) {
+          playIncomingMessageSound();
+        }
+        if (JSON.stringify(mapped) !== prevSig) {
+          _origSaveState();
+          renderNavBadges();
+          if (state.activeTab === 'notifications') renderNotificationsView();
+          if (window.lucide) lucide.createIcons();
+        }
+      } catch (err) {
+        console.warn('Supabase notifications load skipped:', err);
       }
     }
 
@@ -6652,7 +6841,7 @@
           document.getElementById('signup-modal').classList.add('hidden');
           await loadMyProfileFromSupabase(session.user);
           await syncProfileToSupabase();
-          await Promise.all([loadSupabaseUsers(), loadSupabaseFriendships(), loadSupabaseFeed(), loadSupabaseMessages(), loadSupabaseProfileVisits()]);
+          await Promise.all([loadSupabaseUsers(), loadSupabaseFriendships(), loadSupabaseFeed(), loadSupabaseMessages(), loadSupabaseProfileVisits(), loadSupabaseNotifications()]);
           renderAll();
           if (!window._whisprMsgPoll) {
             window._whisprMsgPoll = setInterval(() => {
@@ -6660,6 +6849,7 @@
                 loadSupabaseMessages();
                 loadSupabaseFriendships();
                 loadSupabaseProfileVisits();
+                loadSupabaseNotifications();
               }
             }, 4000);
           }
@@ -6681,8 +6871,11 @@
             }
           });
           sb.channel('whispr-realtime')
-            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, () => {
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'posts' }, () => {
               loadSupabaseFeed();
+            })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, () => {
+              loadSupabaseNotifications();
             })
             .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => {
               loadSupabaseUsers();
