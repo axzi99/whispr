@@ -1693,6 +1693,18 @@
       el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
+    function isPostExpiredOrArchived(p) {
+      if (!p) return true;
+      const now = simNow();
+      if (p.expiresAt && p.expiresAt <= now) return true;
+      const archivedIds = Array.isArray(state.archivedPostIds) ? state.archivedPostIds : [];
+      if (archivedIds.includes(p.id) || (p.remoteId && archivedIds.includes(p.remoteId))) return true;
+      return (state.archive || []).some((a) =>
+        (a.originalExpiresAt != null && a.originalExpiresAt <= now) &&
+        (a.postId === p.id || (p.remoteId && a.postId === p.remoteId) || (p.photoUrl && a.photoUrl === p.photoUrl))
+      );
+    }
+
     function purgeExpired() {
       const now = simNow();
       let purgedMsgs = 0;
@@ -1706,7 +1718,7 @@
       });
 
       const beforePosts = state.posts.length;
-      state.posts = state.posts.filter((p) => p.expiresAt > now);
+      state.posts = state.posts.filter((p) => !isPostExpiredOrArchived(p));
       purgedPosts = beforePosts - state.posts.length;
 
       const beforeNotes = (state.notes || []).length;
@@ -2575,7 +2587,8 @@
         composerAv.innerHTML = avatarHtml(state.myProfile, 'w-8 h-8 text-xs');
       }
       const feedList = document.getElementById('feed-list');
-      if (state.posts.length === 0) {
+      const activePosts = (state.posts || []).filter((p) => !isPostExpiredOrArchived(p));
+      if (activePosts.length === 0) {
         feedList.innerHTML = `
           <div class="bg-ink-900 border border-ink-700/80 rounded-2xl p-10 text-center">
             <p class="text-sm font-medium text-white">No active updates right now</p>
@@ -2585,7 +2598,7 @@
         return;
       }
 
-      feedList.innerHTML = state.posts
+      feedList.innerHTML = activePosts
         .map((p) => {
           const ttlLabel = formatRemaining(p.expiresAt);
           return `
@@ -3330,14 +3343,17 @@
           originalExpiresAt: expiredAt,
         });
       }
+      if (!Array.isArray(state.archivedPostIds)) state.archivedPostIds = [];
+      if (!state.archivedPostIds.includes(post.id)) state.archivedPostIds.push(post.id);
+      if (post.remoteId && !state.archivedPostIds.includes(post.remoteId)) state.archivedPostIds.push(post.remoteId);
       state.posts = (state.posts || []).filter((p) => p.id !== pid);
       saveState();
       renderAll();
       showToast('Archived — hidden from others & moved to Expired');
       if (post.remoteId && typeof sb !== 'undefined' && sb && sbUserId) {
         try {
-          const { error: delErr } = await sb.from('posts').delete().eq('id', post.remoteId).eq('user_id', sbUserId);
-          if (delErr) {
+          const { data: delRows, error: delErr } = await sb.from('posts').delete().eq('id', post.remoteId).eq('user_id', sbUserId).select('id');
+          if (delErr || !delRows || delRows.length === 0) {
             await sb.from('posts').update({ expires_at: new Date(Date.now() - 1000).toISOString() }).eq('id', post.remoteId).eq('user_id', sbUserId);
           }
         } catch (err) {
@@ -4238,7 +4254,7 @@
       }
 
       // Render active 24h updates for this profile
-      const userPosts = state.posts.filter((post) => post.authorId === p.id);
+      const userPosts = (state.posts || []).filter((post) => post.authorId === p.id && !isPostExpiredOrArchived(post));
       document.getElementById('profile-posts-heading').textContent = isMe ? 'Your Active 24h Updates' : `${p.name}'s Active 24h Updates`;
       if (!isMe && !isFriend) {
         postsList.innerHTML = `<div class="bg-ink-900 border border-ink-700/80 rounded-2xl p-6 text-center text-xs text-zinc-400">Accept or send a friend request to see ${escapeHtml(p.name)}'s 24h updates.</div>`;
@@ -4858,6 +4874,15 @@
       const selectAnonBtn = e.target.closest('[data-select-anon]');
       if (selectAnonBtn) {
         state.activeAnonId = selectAnonBtn.dataset.selectAnon;
+        if (window.innerWidth < 768) {
+          const sbEl = document.getElementById('chat-sidebar');
+          const mainEl = document.getElementById('chat-main');
+          if (sbEl) sbEl.classList.add('hidden');
+          if (mainEl) {
+            mainEl.classList.remove('hidden');
+            mainEl.classList.add('flex');
+          }
+        }
         saveState();
         renderChatSidebar();
         renderChatMessages();
@@ -6961,6 +6986,10 @@
         if (!data || !data.length) return;
         let changed = false;
         for (const row of data) {
+          const archivedIds = Array.isArray(state.archivedPostIds) ? state.archivedPostIds : [];
+          if (archivedIds.includes(row.id) || archivedIds.includes('sb_' + row.id)) continue;
+          const rowExpMs = new Date(row.expires_at).getTime();
+          if (rowExpMs <= Date.now()) continue;
           const likedBy = Array.isArray(row.liked_by) ? row.liked_by : [];
           const comments = Array.isArray(row.comments) ? row.comments : [];
           const existing = state.posts.find((p) => p.remoteId === row.id || p.id === 'sb_' + row.id);
