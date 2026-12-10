@@ -2867,26 +2867,34 @@
     function triggerSimulatedReply(uid) {
       if (uid === 'bot') {
         const bot = state.botProfile || { name: 'Echo' };
+        const typingEl = document.getElementById('typing-indicator');
+        const typingNameEl = document.getElementById('typing-user-name');
+        if (typingEl && typingNameEl) {
+          typingNameEl.textContent = `${bot.name || 'Echo'} is reflecting...`;
+          typingEl.classList.remove('hidden');
+        }
         setTimeout(() => {
+          if (typingEl) typingEl.classList.add('hidden');
           const now = simNow();
-          const botReplies = [
-            'saved safely in your vault. i’m listening whenever you need.',
-            'i’ll keep this here for you—take a breath ✦',
-            'noted and retained. how does your heart feel right now?',
-            'your photo & thoughts are safe with me.',
-          ];
+          const myMsgs = (state.messages.bot || []).filter((m) => m.sender === 'me');
+          const lastMsg = myMsgs[myMsgs.length - 1] || null;
+          const prevTone = state.myProfile.tone ? state.myProfile.tone.label : '';
+          const newTone = analyzeBotTone();
+          state.myProfile.tone = newTone;
+
+          const replyText = generateEchoReply(lastMsg, newTone, prevTone !== newTone.label);
           state.messages.bot.push({
             id: 'm_' + Date.now() + '_b',
             sender: 'bot',
             type: 'text',
             noExpire: true,
-            text: botReplies[Math.floor(Math.random() * botReplies.length)],
+            text: replyText,
             createdAt: now,
             expiresAt: now + 9999 * HOUR_MS,
           });
           saveState();
           renderAll();
-        }, 800);
+        }, 650);
         return;
       }
       const user = USERS.find((u) => u.id === uid);
@@ -6109,20 +6117,84 @@
     updateSignupZodiacPreview();
 
     // ==================== BOT VAULT, TONE, VOICE, COMMENTS & NOTIFICATIONS ====================
-    function analyzeBotTone() {
-      const msgs = (state.messages.bot || []).filter((m) => m.sender === 'me' && m.type === 'text');
-      if (msgs.length === 0) return { label: 'calm & observant', feeling: 'keeping thoughts private' };
-      const combined = msgs.slice(-5).map((m) => m.text.toLowerCase()).join(' ');
-      if (/miss|nostalg|sad|tired|lonely|cry|heavy|quiet/.test(combined)) {
+    function detectToneFromText(text) {
+      const t = (text || '').toLowerCase();
+      if (/miss|nostalg|sad|lonely|cry|hurt|heartbreak|down|heavy|quiet|empty|sigh/.test(t)) {
         return { label: 'reflective & tender', feeling: 'feeling softly nostalgic' };
       }
-      if (/happy|love|yay|excited|good|cute|blush|haha|great/.test(combined)) {
-        return { label: 'bright & affectionate', feeling: 'feeling warm and uplifted' };
-      }
-      if (/stress|anxious|worry|busy|overwhelm/.test(combined)) {
+      if (/stress|anxious|worry|busy|overwhelm|panic|nervous|pressure|deadline|rush/.test(t)) {
         return { label: 'seeking calm', feeling: 'needing a gentle breather' };
       }
-      return { label: 'grounded & dreamy', feeling: 'taking life 24h at a time' };
+      if (/tired|sleepy|exhaust|drain|nap|bed|fatigue|yawn/.test(t)) {
+        return { label: 'soft & restful', feeling: 'ready to unwind and recharge' };
+      }
+      if (/happy|love|yay|excited|good|cute|blush|haha|lol|great|amazing|best|blessed|joy|crush/.test(t)) {
+        return { label: 'bright & affectionate', feeling: 'feeling warm and uplifted' };
+      }
+      if (/work|study|goal|plan|focus|grind|build|create|hustle|project/.test(t)) {
+        return { label: 'focused & driven', feeling: 'in a clear, motivated headspace' };
+      }
+      if (/bored|random|wonder|curious|coffee|tea|latte|matcha|vibe/.test(t)) {
+        return { label: 'playful & curious', feeling: 'open to spontaneous sparks' };
+      }
+      return null;
+    }
+
+    function analyzeBotTone() {
+      const msgs = (state.messages.bot || []).filter((m) => m.sender === 'me' && m.type === 'text');
+      if (msgs.length === 0) {
+        const moodTone = detectToneFromText(state.myProfile && state.myProfile.mood);
+        return moodTone || { label: 'calm & observant', feeling: 'keeping thoughts private' };
+      }
+      // Prioritize the latest message first, then fall back to recent 5 messages
+      const latestMatch = detectToneFromText(msgs[msgs.length - 1].text);
+      if (latestMatch) return latestMatch;
+      const combined = msgs.slice(-5).map((m) => m.text).join(' ');
+      return detectToneFromText(combined) || { label: 'grounded & dreamy', feeling: 'taking life 24h at a time' };
+    }
+
+    function generateEchoReply(lastMsg, tone, toneChanged) {
+      const syncTag = toneChanged ? `\n✦ Profile tone synced: ${tone.label}` : '';
+      if (!lastMsg) {
+        return `i’m here in your permanent vault whenever you want to talk.${syncTag}`;
+      }
+      if (lastMsg.type === 'photo') {
+        return `saved this photo safely in your vault ✨ what’s the story behind this moment?${syncTag}`;
+      }
+      if (lastMsg.type === 'voice') {
+        return `i listened and tucked your voice note safely away 🎙️ take a gentle breath—i’m right here.${syncTag}`;
+      }
+      if (lastMsg.type === 'sticker') {
+        return `love that energy ✦ saved to your vault.${syncTag}`;
+      }
+      const txt = (lastMsg.text || '').trim();
+      const low = txt.toLowerCase();
+
+      if (/^(hi|hey|hello|yo|hiya|good morning|good night|gm|gn)\b/.test(low)) {
+        return `hey ${(state.myProfile && state.myProfile.name) ? state.myProfile.name.split(' ')[0] : 'there'} ✦ i’m listening. how’s your headspace right now?${syncTag}`;
+      }
+      if (tone.label === 'reflective & tender') {
+        return `i hear you—thank you for trusting your vault with that. it’s okay to feel softly nostalgic or heavy; take all the space you need here.${syncTag}`;
+      }
+      if (tone.label === 'seeking calm') {
+        return `pause for one slow breath with me 🌿 you don’t have to carry everything at once. want to break down what’s weighing on you?${syncTag}`;
+      }
+      if (tone.label === 'soft & restful') {
+        return `sounds like your battery is running low—be gentle with yourself and get some cozy rest when you can 🌙${syncTag}`;
+      }
+      if (tone.label === 'bright & affectionate') {
+        return `that warmth comes right through your words! i’m keeping this bright moment safe in your vault ✨${syncTag}`;
+      }
+      if (tone.label === 'focused & driven') {
+        return `love that clear momentum—i’ve logged this in your vault so you can keep moving forward ✦${syncTag}`;
+      }
+      if (tone.label === 'playful & curious') {
+        return `haha i’m tuned in 👀 tell me more—what’s on your mind right now?${syncTag}`;
+      }
+      if (txt.includes('?')) {
+        return `that’s worth sitting with—what does your gut lean toward right now? i’ll keep your thoughts safe here.${syncTag}`;
+      }
+      return `noted and kept in your permanent vault ✦ (${tone.feeling}).${syncTag}`;
     }
 
     function renderNotificationsView() {
