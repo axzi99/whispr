@@ -671,7 +671,7 @@
       <div class="bg-ink-900 border border-ink-700/80 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-full bg-blush-300 text-ink-950 flex items-center justify-center font-bold text-xs">
+            <div id="feed-composer-avatar" class="w-8 h-8 rounded-full bg-blush-300 text-ink-950 flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden">
               YOU
             </div>
             <div>
@@ -2419,14 +2419,15 @@
 
     function extractTaggedUsers(rawText) {
       if (!rawText) return [];
-      const mentions = Array.from(rawText.matchAll(/@([a-zA-Z0-9._]+)/g)).map((m) => m[1].toLowerCase());
+      const mentions = Array.from(rawText.matchAll(/@([a-zA-Z0-9._-]+)/g)).map((m) => m[1].toLowerCase());
       if (!mentions.length) return [];
       const seen = new Set();
       const matched = [];
       for (const u of USERS) {
         const cleanHandle = (u.handle || '').replace(/^@/, '').toLowerCase();
         const cleanName = (u.name || '').toLowerCase().replace(/\s+/g, '');
-        if ((mentions.includes(cleanHandle) || mentions.includes(cleanName)) && !seen.has(u.id)) {
+        const rawName = (u.name || '').toLowerCase();
+        if ((mentions.includes(cleanHandle) || mentions.includes(cleanName) || mentions.includes(rawName)) && !seen.has(u.id)) {
           seen.add(u.id);
           matched.push(u);
         }
@@ -2437,10 +2438,11 @@
     function formatTaggedText(rawText) {
       if (!rawText) return '';
       const escaped = escapeHtml(rawText);
-      return escaped.replace(/@([a-zA-Z0-9._]+)/g, (full, token) => {
+      return escaped.replace(/@([a-zA-Z0-9._-]+)/g, (full, token) => {
         const low = token.toLowerCase();
         const myHandle = (state.myProfile.handle || '').replace(/^@/, '').toLowerCase();
-        if (low === myHandle) {
+        const myName = (state.myProfile.name || '').toLowerCase().replace(/\s+/g, '');
+        if ((myHandle && low === myHandle) || (myName && low === myName)) {
           return `<button type="button" data-visit-profile="me" class="text-blush-300 font-medium hover:underline">${full}</button>`;
         }
         const u = USERS.find((x) => (x.handle || '').replace(/^@/, '').toLowerCase() === low || (x.name || '').toLowerCase().replace(/\s+/g, '') === low);
@@ -2452,6 +2454,10 @@
     }
 
     function renderFeed() {
+      const composerAv = document.getElementById('feed-composer-avatar');
+      if (composerAv && state.myProfile) {
+        composerAv.innerHTML = avatarHtml(state.myProfile, 'w-8 h-8 text-xs');
+      }
       const feedList = document.getElementById('feed-list');
       if (state.posts.length === 0) {
         feedList.innerHTML = `
@@ -2506,14 +2512,14 @@
                       : ''
                   }
                 </div>
-                ${(() => {
+                ${p.authorId === 'me' ? (() => {
                   const isArch = (state.archive || []).some((a) => a.postId === p.id || (p.photoUrl && a.photoUrl === p.photoUrl));
                   return `<button data-archive-post="${p.id}" class="flex items-center gap-1 px-2.5 py-1 rounded-lg border transition-colors text-[11px] ${
                     isArch
                       ? 'bg-blush-300/15 border-blush-300/40 text-blush-200 font-medium'
                       : 'bg-ink-950 hover:bg-ink-850 border-ink-800 hover:border-blush-300/30 text-zinc-400 hover:text-blush-200'
                   }"><i data-lucide="archive" class="w-3 h-3"></i><span>${isArch ? 'Archived' : 'Archive'}</span></button>`;
-                })()}
+                })() : ''}
               </div>
               <div class="px-4 pb-3 pt-1 border-t border-ink-800/60 space-y-2">
                 ${(p.comments || []).map((c) => `<div class="text-xs text-zinc-300"><strong class="text-blush-200">${escapeHtml(c.author)}:</strong> ${formatTaggedText(c.text)}</div>`).join('')}
@@ -2583,9 +2589,10 @@
         .join('');
     }
 
-    function addPhotoToArchive(photoUrl, source, caption, expiresAt) {
+    function addPhotoToArchive(photoUrl, source, caption, expiresAt, postId = null) {
       state.archive.unshift({
         id: 'a_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        postId,
         photoUrl,
         source,
         caption,
@@ -3144,20 +3151,23 @@
       }
       const now = simNow();
       const expiresAt = now + TTL_24H;
+      const newPostId = 'p_' + Date.now();
       state.posts.unshift({
-        id: 'p_' + Date.now(),
+        id: newPostId,
         authorId: 'me',
-        authorName: 'You',
-        authorInitials: 'Y',
+        authorName: state.myProfile.name || 'You',
+        authorInitials: (state.myProfile.initials || 'Y'),
         text,
         photoUrl: pendingFeedPhoto,
+        likedBy: [],
         likes: 0,
         liked: false,
+        comments: [],
         createdAt: now,
         expiresAt,
       });
       if (pendingFeedPhoto) {
-        addPhotoToArchive(pendingFeedPhoto, 'feed', text || 'Update photo', expiresAt);
+        addPhotoToArchive(pendingFeedPhoto, 'feed', text || 'Update photo', expiresAt, newPostId);
       }
       ta.value = '';
       pendingFeedPhoto = null;
@@ -3176,9 +3186,16 @@
     function archivePostById(pid) {
       const post = state.posts.find((p) => p.id === pid);
       if (!post) return;
-      const already = (state.archive || []).some((a) => a.postId === pid || (post.photoUrl && a.photoUrl === post.photoUrl && a.caption === (post.text || '')));
-      if (already) {
-        showToast('Already in Archive');
+      if (post.authorId !== 'me') {
+        showToast('You can only archive your own posts');
+        return;
+      }
+      const existingIdx = (state.archive || []).findIndex((a) => a.postId === pid || (post.photoUrl && a.photoUrl === post.photoUrl));
+      if (existingIdx !== -1) {
+        state.archive.splice(existingIdx, 1);
+        saveState();
+        renderAll();
+        showToast('Removed from Archive');
         return;
       }
       state.archive.unshift({
@@ -3195,7 +3212,7 @@
       showToast('Post archived');
     }
 
-    function toggleLikePostById(pid) {
+    async function toggleLikePostById(pid) {
       const post = state.posts.find((p) => p.id === pid);
       if (!post) return;
       post.liked = !post.liked;
@@ -3207,18 +3224,27 @@
         post.likedBy = post.likedBy.filter((id) => id !== myUid);
       }
       post.likes = post.likedBy.length;
-      if (post.remoteId && typeof sb !== 'undefined' && sb && sbUserId) {
-        sb.from('posts').update({ liked_by: post.likedBy }).eq('id', post.remoteId).then(({ error }) => {
-          if (error) console.warn('Like sync error:', error);
-        });
-        if (post.liked && post.authorId !== 'me' && typeof pushRemoteNotification === 'function') {
-          pushRemoteNotification(post.authorId, 'like', 'liked your 24h update', post.remoteId);
-        }
-      }
       saveState();
       renderFeed();
       if (state.activeTab === 'profile') renderProfileView();
       if (window.lucide) lucide.createIcons();
+      if (typeof sb !== 'undefined' && sb && sbUserId) {
+        if (!post.remoteId && post.authorId === 'me' && typeof syncNewPostsToSupabase === 'function') {
+          await syncNewPostsToSupabase();
+        }
+        if (post.remoteId) {
+          const { data: updRows, error } = await sb.from('posts').update({ liked_by: post.likedBy }).eq('id', post.remoteId).select('id');
+          if (error) {
+            console.warn('Like sync error:', error);
+            showToast('Like sync error: ' + error.message);
+          } else if (!updRows || updRows.length === 0) {
+            showToast('Like blocked by Supabase RLS: add posts UPDATE policy');
+          }
+          if (post.liked && post.authorId !== 'me' && typeof pushRemoteNotification === 'function') {
+            pushRemoteNotification(post.authorId, 'like', 'liked your 24h update', post.remoteId);
+          }
+        }
+      }
     }
 
     document.getElementById('feed-list').addEventListener('click', (e) => {
@@ -4052,14 +4078,14 @@
                   <i data-lucide="heart" class="w-4 h-4 ${post.liked ? 'fill-current' : ''}"></i>
                   <span>${post.likes || 0}</span>
                 </button>
-                <button data-archive-post="${post.id}" class="flex items-center gap-1 px-2.5 py-1 rounded-lg border transition-colors text-[11px] ${
+                ${post.authorId === 'me' ? `<button data-archive-post="${post.id}" class="flex items-center gap-1 px-2.5 py-1 rounded-lg border transition-colors text-[11px] ${
                   isArch
                     ? 'bg-blush-300/15 border-blush-300/40 text-blush-200 font-medium'
                     : 'bg-ink-950 hover:bg-ink-850 border-ink-800 hover:border-blush-300/30 text-zinc-400 hover:text-blush-200'
                 }">
                   <i data-lucide="archive" class="w-3 h-3"></i>
                   <span>${isArch ? 'Archived' : 'Archive'}</span>
-                </button>
+                </button>` : ''}
               </div>
               <div class="px-4 pb-3 pt-2 border-t border-ink-800/60 space-y-2">
                 ${(post.comments || []).map((c) => `<div class="text-xs text-zinc-300"><strong class="text-blush-200">${escapeHtml(c.author)}:</strong> ${formatTaggedText(c.text)}</div>`).join('')}
@@ -5939,11 +5965,103 @@
       showToast('Vault bot personalized');
     });
 
-    document.getElementById('btn-chat-voice').addEventListener('click', () => {
-      const secs = Math.floor(Math.random() * 8) + 3;
-      const dur = `0:${String(secs).padStart(2, '0')}`;
-      sendMessage({ type: 'voice', duration: dur });
-      showToast(`Voice message sent (${dur})`);
+    let voiceRecorder = null;
+    let voiceStream = null;
+    let voiceChunks = [];
+    let voiceTimerInterval = null;
+    let voiceStartTime = 0;
+    let isRecordingVoice = false;
+    let activeVoiceAudio = null;
+    let activeVoiceMsgId = null;
+
+    function resetVoiceBtnUI() {
+      const btn = document.getElementById('btn-chat-voice');
+      if (!btn) return;
+      btn.classList.remove('bg-rose-500/20', 'border-rose-400', 'text-rose-300', 'animate-pulse');
+      btn.classList.add('bg-ink-850', 'border-ink-700', 'text-blush-300');
+      btn.title = 'Send voice message';
+      btn.innerHTML = '<i data-lucide="mic" class="w-4 h-4"></i>';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function stopVoiceRecording() {
+      if (voiceTimerInterval) {
+        clearInterval(voiceTimerInterval);
+        voiceTimerInterval = null;
+      }
+      isRecordingVoice = false;
+      if (voiceRecorder && voiceRecorder.state !== 'inactive') {
+        try { voiceRecorder.stop(); } catch {}
+      }
+      resetVoiceBtnUI();
+    }
+
+    document.getElementById('btn-chat-voice').addEventListener('click', async () => {
+      if (isRecordingVoice) {
+        stopVoiceRecording();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+        showToast('Voice recording is not supported in this browser');
+        return;
+      }
+      try {
+        voiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (err) {
+        showToast('Microphone permission denied');
+        return;
+      }
+      voiceChunks = [];
+      let mimeType = '';
+      if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mimeType = 'audio/webm;codecs=opus';
+      else if (MediaRecorder.isTypeSupported('audio/webm')) mimeType = 'audio/webm';
+      else if (MediaRecorder.isTypeSupported('audio/mp4')) mimeType = 'audio/mp4';
+
+      try {
+        voiceRecorder = mimeType ? new MediaRecorder(voiceStream, { mimeType }) : new MediaRecorder(voiceStream);
+      } catch {
+        voiceRecorder = new MediaRecorder(voiceStream);
+      }
+
+      voiceRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) voiceChunks.push(e.data);
+      };
+
+      voiceRecorder.onstop = () => {
+        if (voiceStream) {
+          voiceStream.getTracks().forEach((t) => t.stop());
+          voiceStream = null;
+        }
+        const elapsedSec = Math.max(1, Math.round((Date.now() - voiceStartTime) / 1000));
+        const dur = `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, '0')}`;
+        const blob = new Blob(voiceChunks, { type: (voiceRecorder && voiceRecorder.mimeType) || 'audio/webm' });
+        voiceChunks = [];
+        if (blob.size < 100) return;
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          sendMessage({ type: 'voice', duration: dur, audioUrl: reader.result });
+          showToast(`Voice message sent (${dur})`);
+        };
+        reader.readAsDataURL(blob);
+      };
+
+      voiceStartTime = Date.now();
+      isRecordingVoice = true;
+      voiceRecorder.start();
+
+      const btn = document.getElementById('btn-chat-voice');
+      btn.classList.remove('bg-ink-850', 'border-ink-700', 'text-blush-300');
+      btn.classList.add('bg-rose-500/20', 'border-rose-400', 'text-rose-300', 'animate-pulse');
+      btn.title = 'Tap to stop & send';
+      btn.innerHTML = '<span class="text-[11px] font-bold px-1">0:00</span>';
+
+      voiceTimerInterval = setInterval(() => {
+        const sec = Math.floor((Date.now() - voiceStartTime) / 1000);
+        const label = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+        const b = document.getElementById('btn-chat-voice');
+        if (b && isRecordingVoice) b.innerHTML = `<span class="text-[11px] font-bold px-1">${label}</span>`;
+        if (sec >= 60) stopVoiceRecording();
+      }, 500);
     });
 
     document.addEventListener('click', (e) => {
@@ -5961,9 +6079,57 @@
         if (window.lucide) lucide.createIcons();
         return;
       }
-      if (e.target.closest('[data-play-voice]')) {
-        playChime(440, 587.33);
-        showToast('Playing voice note...');
+      const playBtn = e.target.closest('[data-play-voice]');
+      if (playBtn) {
+        const msgId = playBtn.dataset.playVoice;
+        let targetMsg = null;
+        for (const list of Object.values(state.messages || {})) {
+          const found = (list || []).find((m) => m.id === msgId);
+          if (found) { targetMsg = found; break; }
+        }
+        if (activeVoiceAudio && activeVoiceMsgId === msgId) {
+          activeVoiceAudio.pause();
+          activeVoiceAudio = null;
+          activeVoiceMsgId = null;
+          playBtn.innerHTML = '<i data-lucide="play" class="w-3.5 h-3.5"></i>';
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+        if (activeVoiceAudio) {
+          activeVoiceAudio.pause();
+          activeVoiceAudio = null;
+          activeVoiceMsgId = null;
+        }
+        if (targetMsg && targetMsg.audioUrl) {
+          const audio = new Audio(targetMsg.audioUrl);
+          activeVoiceAudio = audio;
+          activeVoiceMsgId = msgId;
+          playBtn.innerHTML = '<i data-lucide="square" class="w-3 h-3 fill-current"></i>';
+          if (window.lucide) lucide.createIcons();
+          const restoreIcon = () => {
+            if (activeVoiceMsgId === msgId) {
+              activeVoiceAudio = null;
+              activeVoiceMsgId = null;
+            }
+            const curBtn = document.querySelector(`[data-play-voice="${msgId}"]`);
+            if (curBtn) {
+              curBtn.innerHTML = '<i data-lucide="play" class="w-3.5 h-3.5"></i>';
+              if (window.lucide) lucide.createIcons();
+            }
+          };
+          audio.onended = restoreIcon;
+          audio.onerror = () => {
+            restoreIcon();
+            showToast('Could not play voice note');
+          };
+          audio.play().catch((err) => {
+            restoreIcon();
+            showToast('Audio playback blocked: ' + err.message);
+          });
+        } else {
+          playChime(440, 587.33);
+          showToast('Voice note has no audio recording');
+        }
         return;
       }
       if (handleTarotClick(e)) return;
@@ -5988,31 +6154,7 @@
       }
       const commentBtn = e.target.closest('[data-send-comment]');
       if (commentBtn) {
-        const pid = commentBtn.dataset.sendComment;
-        const row = commentBtn.closest('div');
-        const inp = (row && row.querySelector(`[data-comment-input="${pid}"]`)) || document.querySelector(`[data-comment-input="${pid}"]`);
-        const text = inp ? inp.value.trim() : '';
-        if (!text) return;
-        const post = state.posts.find((p) => p.id === pid);
-        if (post) {
-          if (!post.comments) post.comments = [];
-          post.comments.push({ id: 'c_' + Date.now(), authorId: (typeof sbUserId !== 'undefined' && sbUserId) || 'me', author: state.myProfile.name || 'You', text, createdAt: Date.now() });
-          if (post.remoteId && typeof sb !== 'undefined' && sb && sbUserId) {
-            sb.from('posts').update({ comments: post.comments }).eq('id', post.remoteId).then(({ error }) => {
-              if (error) console.warn('Comment sync error:', error);
-            });
-          }
-          if (post.authorId !== 'me' && typeof pushRemoteNotification === 'function') {
-            pushRemoteNotification(post.authorId, 'comment', 'commented on your 24h update', post.remoteId || null);
-          }
-          extractTaggedUsers(text).forEach((tu) => {
-            if (tu.id !== post.authorId && typeof pushRemoteNotification === 'function') {
-              pushRemoteNotification(tu.id, 'tag', 'tagged you in a comment', post.remoteId || null);
-            }
-          });
-          saveState();
-          renderAll();
-        }
+        submitCommentByPostId(commentBtn.dataset.sendComment);
         return;
       }
       const nfBtn = e.target.closest('[data-notif-filter]');
@@ -6030,6 +6172,173 @@
         saveState();
         renderAll();
         showToast('All notifications marked read');
+      }
+    });
+
+    async function submitCommentByPostId(pid) {
+      const inputs = Array.from(document.querySelectorAll(`[data-comment-input="${pid}"]`));
+      const inp = inputs.find((el) => el.value.trim().length > 0) || inputs[0];
+      const text = inp ? inp.value.trim() : '';
+      if (!text) return;
+      const post = state.posts.find((p) => p.id === pid);
+      if (!post) return;
+      if (!Array.isArray(post.comments)) post.comments = [];
+      post.comments.push({
+        id: 'c_' + Date.now(),
+        authorId: (typeof sbUserId !== 'undefined' && sbUserId) || 'me',
+        author: state.myProfile.name || 'You',
+        text,
+        createdAt: Date.now(),
+      });
+      if (inp) inp.value = '';
+      saveState();
+      renderFeed();
+      if (state.activeTab === 'profile') renderProfileView();
+      if (window.lucide) lucide.createIcons();
+
+      if (typeof sb !== 'undefined' && sb && sbUserId) {
+        if (!post.remoteId && post.authorId === 'me' && typeof syncNewPostsToSupabase === 'function') {
+          await syncNewPostsToSupabase();
+        }
+        if (post.remoteId) {
+          const { data: updRows, error } = await sb.from('posts').update({ comments: post.comments }).eq('id', post.remoteId).select('id');
+          if (error) {
+            console.warn('Comment sync error:', error);
+            showToast('Comment sync error: ' + error.message);
+          } else if (!updRows || updRows.length === 0) {
+            showToast('Comment blocked by Supabase RLS: add posts UPDATE policy');
+          }
+        }
+        if (post.authorId !== 'me' && typeof pushRemoteNotification === 'function') {
+          pushRemoteNotification(post.authorId, 'comment', 'commented on your 24h update', post.remoteId || null);
+        }
+        extractTaggedUsers(text).forEach((tu) => {
+          if (tu.id !== post.authorId && typeof pushRemoteNotification === 'function') {
+            pushRemoteNotification(tu.id, 'tag', 'tagged you in a comment', post.remoteId || null);
+          }
+        });
+      }
+    }
+
+    // @mention autocomplete popup for post & comment inputs
+    let mentionTargetEl = null;
+    let mentionMatchStart = -1;
+    let mentionPopupEl = null;
+
+    function closeMentionPopup() {
+      if (mentionPopupEl) mentionPopupEl.classList.add('hidden');
+      mentionTargetEl = null;
+      mentionMatchStart = -1;
+    }
+
+    function ensureMentionPopup() {
+      if (mentionPopupEl) return mentionPopupEl;
+      mentionPopupEl = document.createElement('div');
+      mentionPopupEl.id = 'mention-autocomplete-popup';
+      mentionPopupEl.className = 'hidden fixed z-[90] w-64 max-h-52 overflow-y-auto rounded-xl bg-ink-900 border border-blush-300/40 shadow-2xl p-1.5 space-y-0.5';
+      document.body.appendChild(mentionPopupEl);
+      return mentionPopupEl;
+    }
+
+    function updateMentionPopupFor(el) {
+      if (!el || (el.id !== 'feed-text-input' && !el.hasAttribute('data-comment-input'))) {
+        closeMentionPopup();
+        return;
+      }
+      const pos = el.selectionStart != null ? el.selectionStart : el.value.length;
+      const before = el.value.slice(0, pos);
+      const m = before.match(/(?:^|\s)@([a-zA-Z0-9._-]*)$/);
+      if (!m) {
+        closeMentionPopup();
+        return;
+      }
+      const query = (m[1] || '').toLowerCase();
+      const atIdx = before.lastIndexOf('@');
+      const candidates = USERS.filter((u) => {
+        const h = (u.handle || '').replace(/^@/, '').toLowerCase();
+        const n = (u.name || '').toLowerCase();
+        return !query || h.includes(query) || n.includes(query);
+      }).slice(0, 6);
+
+      if (!candidates.length) {
+        closeMentionPopup();
+        return;
+      }
+
+      mentionTargetEl = el;
+      mentionMatchStart = atIdx;
+      const pop = ensureMentionPopup();
+      pop.innerHTML = candidates.map((u) => {
+        const cleanH = (u.handle || '').replace(/^@/, '');
+        return `
+          <button type="button" data-pick-mention="${escapeHtml(cleanH)}" class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-ink-850 text-left transition-colors">
+            ${avatarHtml(u, 'w-6 h-6 text-[10px]')}
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-medium text-white truncate">${escapeHtml(u.name)}</div>
+              <div class="text-[10px] text-blush-300 truncate">@${escapeHtml(cleanH)}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const rect = el.getBoundingClientRect();
+      pop.style.left = Math.min(window.innerWidth - 268, Math.max(8, rect.left)) + 'px';
+      const spaceBelow = window.innerHeight - rect.bottom;
+      if (spaceBelow > 180) {
+        pop.style.top = (rect.bottom + 4) + 'px';
+        pop.style.bottom = 'auto';
+      } else {
+        pop.style.top = 'auto';
+        pop.style.bottom = (window.innerHeight - rect.top + 4) + 'px';
+      }
+      pop.classList.remove('hidden');
+    }
+
+    function insertMentionHandle(handle) {
+      if (!mentionTargetEl || mentionMatchStart < 0) return;
+      const el = mentionTargetEl;
+      const pos = el.selectionStart != null ? el.selectionStart : el.value.length;
+      const prefix = el.value.slice(0, mentionMatchStart);
+      const suffix = el.value.slice(pos);
+      const inserted = '@' + handle + ' ';
+      el.value = prefix + inserted + suffix;
+      const newPos = prefix.length + inserted.length;
+      el.focus();
+      el.setSelectionRange(newPos, newPos);
+      closeMentionPopup();
+    }
+
+    document.addEventListener('input', (e) => {
+      if (e.target && (e.target.id === 'feed-text-input' || e.target.hasAttribute('data-comment-input'))) {
+        updateMentionPopupFor(e.target);
+      }
+    });
+
+    document.addEventListener('mousedown', (e) => {
+      const pick = e.target.closest('[data-pick-mention]');
+      if (pick) {
+        e.preventDefault();
+        insertMentionHandle(pick.dataset.pickMention);
+        return;
+      }
+      if (mentionPopupEl && !mentionPopupEl.contains(e.target) && e.target !== mentionTargetEl) {
+        closeMentionPopup();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (mentionPopupEl && !mentionPopupEl.classList.contains('hidden') && (e.key === 'Enter' || e.key === 'Tab')) {
+        const firstPick = mentionPopupEl.querySelector('[data-pick-mention]');
+        if (firstPick) {
+          e.preventDefault();
+          insertMentionHandle(firstPick.dataset.pickMention);
+          return;
+        }
+      }
+      if (e.key === 'Escape') closeMentionPopup();
+      if (e.key === 'Enter' && e.target && e.target.hasAttribute('data-comment-input')) {
+        e.preventDefault();
+        submitCommentByPostId(e.target.dataset.commentInput);
       }
     });
 
@@ -6334,13 +6643,33 @@
         const myPosts = (state.posts || []).filter((p) => p.authorId === 'me' && !syncedPostIds.has(p.id) && !p.remoteId);
         for (const p of myPosts) {
           syncedPostIds.add(p.id);
-          const { data } = await sb.from('posts').insert({
+          const payload = {
             user_id: sbUserId,
             content: p.text || '',
             image_url: p.photoUrl || null,
+            liked_by: Array.isArray(p.likedBy) ? p.likedBy : [],
+            comments: Array.isArray(p.comments) ? p.comments : [],
             expires_at: new Date(p.expiresAt || (Date.now() + 86400000)).toISOString()
-          }).select('id').single();
-          if (data && data.id) p.remoteId = data.id;
+          };
+          let { data, error } = await sb.from('posts').insert(payload).select('id').single();
+          if (error && /(liked_by|comments)/i.test(error.message || '')) {
+            delete payload.liked_by;
+            delete payload.comments;
+            const res2 = await sb.from('posts').insert(payload).select('id').single();
+            data = res2.data;
+            error = res2.error;
+          }
+          if (error) {
+            syncedPostIds.delete(p.id);
+            console.warn('Supabase post insert error:', error);
+            continue;
+          }
+          if (data && data.id) {
+            p.remoteId = data.id;
+            if ((p.likedBy && p.likedBy.length) || (p.comments && p.comments.length)) {
+              sb.from('posts').update({ liked_by: p.likedBy || [], comments: p.comments || [] }).eq('id', p.remoteId).then(() => {});
+            }
+          }
         }
       } catch (err) {
         console.warn('Supabase post sync skipped:', err);
@@ -6540,7 +6869,7 @@
         let content = msg.text || '';
         if (msg.type === 'sticker') content = msg.stickerId || '';
         else if (msg.type === 'photo') content = JSON.stringify({ photoUrl: msg.photoUrl, caption: msg.caption || '' });
-        else if (msg.type === 'voice') content = msg.duration || '0:05';
+        else if (msg.type === 'voice') content = JSON.stringify({ duration: msg.duration || '0:04', audioUrl: msg.audioUrl || '' });
         const basePayload = {
           sender_id: sbUserId,
           receiver_id: receiverId,
@@ -6628,7 +6957,16 @@
               status: isIncoming && viewingThisThread ? 'seen' : rowStatus,
             };
             if (msgObj.type === 'sticker') msgObj.stickerId = row.content;
-            else if (msgObj.type === 'voice') msgObj.duration = row.content || '0:05';
+            else if (msgObj.type === 'voice') {
+              try {
+                const parsed = JSON.parse(row.content);
+                msgObj.duration = parsed.duration || '0:04';
+                msgObj.audioUrl = parsed.audioUrl || '';
+              } catch {
+                msgObj.duration = row.content || '0:04';
+                msgObj.audioUrl = '';
+              }
+            }
             else if (msgObj.type === 'photo') {
               try {
                 const parsed = JSON.parse(row.content);
