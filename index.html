@@ -1772,11 +1772,7 @@
       badge.textContent = totalUnread;
       badge.classList.toggle('hidden', totalUnread === 0);
 
-      const archiveBadge = document.getElementById('nav-archive-count');
-      if (archiveBadge) {
-        archiveBadge.textContent = state.archive.length;
-        archiveBadge.classList.toggle('hidden', state.archive.length === 0);
-      }
+
 
     }
 
@@ -2533,6 +2529,46 @@
       });
     }
 
+    let pendingCommentReply = {};
+
+    function renderPostCommentsBlock(post) {
+      const replyTarget = pendingCommentReply[post.id] || null;
+      const commentsHtml = (post.comments || []).map((c) => {
+        const replyQuote = c.replyTo
+          ? `<div class="text-[10px] text-zinc-400 pl-2 border-l-2 border-blush-300/40 mb-0.5 truncate">↳ Replying to <span class="text-blush-200 font-medium">${escapeHtml(c.replyTo.author)}</span>: ${escapeHtml(c.replyTo.text)}</div>`
+          : '';
+        return `
+          <div class="space-y-0.5 ${c.replyTo ? 'pl-2' : ''}">
+            ${replyQuote}
+            <div class="flex items-start justify-between gap-2 text-xs text-zinc-300">
+              <div class="min-w-0 break-words">
+                <strong class="text-blush-200">${escapeHtml(c.author)}:</strong> ${formatTaggedText(c.text)}
+              </div>
+              <button type="button" data-reply-comment="${post.id}" data-comment-id="${escapeHtml(c.id || '')}" data-comment-author-id="${escapeHtml(c.authorId || '')}" data-comment-author="${escapeHtml(c.author || '')}" data-comment-text="${escapeHtml(c.text || '')}" class="shrink-0 text-[10px] text-zinc-400 hover:text-blush-200 transition-colors">Reply</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const replyBanner = replyTarget
+        ? `<div class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-blush-300/10 border border-blush-300/30 text-[11px] text-blush-200">
+            <span class="truncate">Replying to <strong>${escapeHtml(replyTarget.author)}</strong></span>
+            <button type="button" data-cancel-comment-reply="${post.id}" class="text-zinc-400 hover:text-white shrink-0">✕</button>
+          </div>`
+        : '';
+
+      return `
+        <div class="px-4 pb-3 pt-2 border-t border-ink-800/60 space-y-2">
+          ${commentsHtml}
+          ${replyBanner}
+          <div class="flex items-center gap-2 pt-1">
+            <input data-comment-input="${post.id}" type="text" placeholder="${replyTarget ? `Reply to ${escapeHtml(replyTarget.author)}...` : 'Add a comment...'}" class="flex-1 bg-ink-950 border border-ink-800 rounded-xl px-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-blush-300/60" />
+            <button data-send-comment="${post.id}" class="px-3 py-1.5 rounded-xl bg-ink-850 hover:bg-ink-800 border border-ink-700 text-[11px] font-medium text-blush-200">Post</button>
+          </div>
+        </div>
+      `;
+    }
+
     function renderFeed() {
       const composerAv = document.getElementById('feed-composer-avatar');
       if (composerAv && state.myProfile) {
@@ -2601,13 +2637,7 @@
                   }"><i data-lucide="archive" class="w-3 h-3"></i><span>${isArch ? 'Archived' : 'Archive'}</span></button>`;
                 })() : ''}
               </div>
-              <div class="px-4 pb-3 pt-1 border-t border-ink-800/60 space-y-2">
-                ${(p.comments || []).map((c) => `<div class="text-xs text-zinc-300"><strong class="text-blush-200">${escapeHtml(c.author)}:</strong> ${formatTaggedText(c.text)}</div>`).join('')}
-                <div class="flex items-center gap-2 pt-1">
-                  <input data-comment-input="${p.id}" type="text" placeholder="Add a comment..." class="flex-1 bg-ink-950 border border-ink-800 rounded-xl px-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-blush-300/60" />
-                  <button data-send-comment="${p.id}" class="px-3 py-1.5 rounded-xl bg-ink-850 hover:bg-ink-800 border border-ink-700 text-[11px] font-medium text-blush-200">Post</button>
-                </div>
-              </div>
+              ${renderPostCommentsBlock(p)}
             </article>
           `;
         })
@@ -2752,7 +2782,20 @@
           }
           saveState();
           renderAll();
-          triggerAnonReply(anonItem.id);
+          const anonRecipientId = anonItem.peerId || anonItem.senderId;
+          if (typeof syncAnonMessageToSupabase === 'function' && anonRecipientId && anonRecipientId !== sbUserId) {
+            syncAnonMessageToSupabase(anonRecipientId, anonItem.threadId || anonItem.id, {
+              vibe: anonItem.vibe || '💌 Secret Note',
+              fromAlias: anonItem.fromAlias || 'Secret Admirer',
+              msgType: payload.type || 'text',
+              text: payload.text || '',
+              stickerId: payload.stickerId || '',
+              photoUrl: payload.photoUrl || '',
+              caption: payload.caption || '',
+              duration: payload.duration || '',
+              audioUrl: payload.audioUrl || '',
+            });
+          }
           return;
         }
       }
@@ -4235,13 +4278,7 @@
                   <span>${isArch ? 'Archived' : 'Archive'}</span>
                 </button>` : ''}
               </div>
-              <div class="px-4 pb-3 pt-2 border-t border-ink-800/60 space-y-2">
-                ${(post.comments || []).map((c) => `<div class="text-xs text-zinc-300"><strong class="text-blush-200">${escapeHtml(c.author)}:</strong> ${formatTaggedText(c.text)}</div>`).join('')}
-                <div class="flex items-center gap-2 pt-1">
-                  <input data-comment-input="${post.id}" type="text" placeholder="Add a comment..." class="flex-1 bg-ink-950 border border-ink-800 rounded-xl px-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-blush-300/60" />
-                  <button data-send-comment="${post.id}" class="px-3 py-1.5 rounded-xl bg-ink-850 hover:bg-ink-800 border border-ink-700 text-[11px] font-medium text-blush-200">Post</button>
-                </div>
-              </div>
+              ${renderPostCommentsBlock(post)}
             </div>
           `;
           })
@@ -4683,16 +4720,49 @@
         });
       });
     });
-    document.getElementById('btn-submit-send-anon').addEventListener('click', () => {
+    document.getElementById('btn-submit-send-anon').addEventListener('click', async () => {
       const toId = document.getElementById('anon-recipient-select').value;
       const text = document.getElementById('anon-message-input').value.trim();
+      if (!toId) return showToast('Select a recipient first');
       if (!text) return showToast('Write an anonymous message first');
       const now = simNow();
+      const aliases = ['Secret Admirer', 'Night Owl', 'Mystery Star', 'Blush Ghost'];
+      const fromAlias = aliases[Math.floor(Math.random() * aliases.length)];
+      const threadId = 'anon_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const target = USERS.find((u) => u.id === toId);
+
       state.sentAnonMessages = state.sentAnonMessages || [];
-      state.sentAnonMessages.unshift({ id: 'sa_' + Date.now(), toId, vibe: pendingAnonVibe, text, createdAt: now, expiresAt: now + TTL_24H });
+      state.sentAnonMessages.unshift({ id: threadId, toId, vibe: pendingAnonVibe, text, createdAt: now, expiresAt: now + TTL_24H });
+
+      state.anonInbox = state.anonInbox || [];
+      state.anonInbox.unshift({
+        id: threadId,
+        threadId,
+        senderId: (typeof sbUserId !== 'undefined' && sbUserId) || 'me',
+        peerId: toId,
+        fromAlias: `To: ${target ? target.name : 'Member'}`,
+        vibe: pendingAnonVibe,
+        text,
+        accepted: true,
+        exchanges: 1,
+        createdAt: now,
+        expiresAt: now + TTL_24H,
+        messages: [{ id: 'am_' + now, sender: 'me', type: 'text', text, createdAt: now, expiresAt: now + TTL_24H }],
+      });
+      state.activeAnonId = threadId;
       document.getElementById('send-anon-modal').classList.add('hidden');
       saveState();
-      const target = USERS.find((u) => u.id === toId);
+      renderChatSidebar();
+      renderChatMessages();
+
+      if (typeof syncAnonMessageToSupabase === 'function') {
+        await syncAnonMessageToSupabase(toId, threadId, {
+          vibe: pendingAnonVibe,
+          fromAlias,
+          msgType: 'text',
+          text,
+        });
+      }
       showToast(`Anonymous message sent to ${target ? target.name : 'member'} 💌`);
     });
 
@@ -4850,7 +4920,15 @@
           if (btn.id === 'btn-anon-reply' && replyText) {
             item.messages.push({ id: 'am_' + (Date.now() + 1), sender: 'me', type: 'text', text: replyText, createdAt: now, expiresAt: item.expiresAt || (now + TTL_24H) });
             item.exchanges += 1;
-            triggerAnonReply(item.id);
+            const anonRecipientId = item.peerId || item.senderId;
+            if (typeof syncAnonMessageToSupabase === 'function' && anonRecipientId && anonRecipientId !== sbUserId) {
+              syncAnonMessageToSupabase(anonRecipientId, item.threadId || item.id, {
+                vibe: item.vibe || '💌 Secret Note',
+                fromAlias: item.fromAlias || 'Secret Admirer',
+                msgType: 'text',
+                text: replyText,
+              });
+            }
           }
           saveState();
           renderChatSidebar();
@@ -6302,6 +6380,30 @@
         showToast(`Matched with ${u.name} (${comp.score}%)!`);
         return;
       }
+      const replyCommentBtn = e.target.closest('[data-reply-comment]');
+      if (replyCommentBtn) {
+        const pid = replyCommentBtn.dataset.replyComment;
+        pendingCommentReply[pid] = {
+          id: replyCommentBtn.dataset.commentId || '',
+          authorId: replyCommentBtn.dataset.commentAuthorId || '',
+          author: replyCommentBtn.dataset.commentAuthor || 'User',
+          text: replyCommentBtn.dataset.commentText || '',
+        };
+        renderFeed();
+        if (state.activeTab === 'profile') renderProfileView();
+        if (window.lucide) lucide.createIcons();
+        const inp = document.querySelector(`[data-comment-input="${pid}"]`);
+        if (inp) inp.focus();
+        return;
+      }
+      const cancelReplyBtn = e.target.closest('[data-cancel-comment-reply]');
+      if (cancelReplyBtn) {
+        delete pendingCommentReply[cancelReplyBtn.dataset.cancelCommentReply];
+        renderFeed();
+        if (state.activeTab === 'profile') renderProfileView();
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
       const commentBtn = e.target.closest('[data-send-comment]');
       if (commentBtn) {
         submitCommentByPostId(commentBtn.dataset.sendComment);
@@ -6333,11 +6435,14 @@
       const post = state.posts.find((p) => p.id === pid);
       if (!post) return;
       if (!Array.isArray(post.comments)) post.comments = [];
+      const replyTo = pendingCommentReply[pid] || null;
+      delete pendingCommentReply[pid];
       post.comments.push({
         id: 'c_' + Date.now(),
         authorId: (typeof sbUserId !== 'undefined' && sbUserId) || 'me',
         author: state.myProfile.name || 'You',
         text,
+        replyTo: replyTo ? { id: replyTo.id, authorId: replyTo.authorId, author: replyTo.author, text: replyTo.text } : null,
         createdAt: Date.now(),
       });
       if (inp) inp.value = '';
@@ -6361,6 +6466,9 @@
         }
         if (post.authorId !== 'me' && typeof pushRemoteNotification === 'function') {
           pushRemoteNotification(post.authorId, 'comment', 'commented on your 24h update', post.remoteId || null);
+        }
+        if (replyTo && replyTo.authorId && replyTo.authorId !== 'me' && replyTo.authorId !== sbUserId && replyTo.authorId !== post.authorId && typeof pushRemoteNotification === 'function') {
+          pushRemoteNotification(replyTo.authorId, 'comment', 'replied to your comment', post.remoteId || null);
         }
         extractTaggedUsers(text).forEach((tu) => {
           if (tu.id !== post.authorId && typeof pushRemoteNotification === 'function') {
@@ -7019,6 +7127,44 @@
       } catch (err) {}
     }
 
+    async function syncAnonMessageToSupabase(receiverId, threadId, payloadObj) {
+      if (!sb || !sbUserId || !receiverId || receiverId === 'bot' || receiverId === 'me') return;
+      try {
+        const content = JSON.stringify({
+          threadId,
+          vibe: payloadObj.vibe || '💌 Secret Note',
+          fromAlias: payloadObj.fromAlias || 'Secret Admirer',
+          msgType: payloadObj.msgType || 'text',
+          text: payloadObj.text || '',
+          stickerId: payloadObj.stickerId || '',
+          photoUrl: payloadObj.photoUrl || '',
+          caption: payloadObj.caption || '',
+          duration: payloadObj.duration || '',
+          audioUrl: payloadObj.audioUrl || '',
+        });
+        const basePayload = {
+          sender_id: sbUserId,
+          receiver_id: receiverId,
+          msg_type: 'anon',
+          content,
+          status: 'sent',
+          expires_at: new Date(Date.now() + 86400000).toISOString(),
+        };
+        let { error } = await sb.from('messages').insert(basePayload);
+        if (error && /status/i.test(error.message || '')) {
+          delete basePayload.status;
+          const res2 = await sb.from('messages').insert(basePayload);
+          error = res2.error;
+        }
+        if (error) {
+          console.warn('Supabase anon message error:', error);
+          if (typeof showToast === 'function') showToast('Anon sync error: ' + error.message);
+        }
+      } catch (err) {
+        console.warn('Supabase anon message skipped:', err);
+      }
+    }
+
     async function syncMessageToSupabase(receiverId, msg) {
       if (!sb || !sbUserId || !receiverId || receiverId === 'bot') return;
       try {
@@ -7086,6 +7232,55 @@
         for (const row of data) {
           const otherId = row.sender_id === sbUserId ? row.receiver_id : row.sender_id;
           const isIncoming = row.sender_id !== sbUserId;
+          if (row.msg_type === 'anon') {
+            let parsed = {};
+            try { parsed = JSON.parse(row.content); } catch { parsed = { text: row.content }; }
+            const threadId = parsed.threadId || ('anon_sbm_' + row.id);
+            if (!Array.isArray(state.anonInbox)) state.anonInbox = [];
+            let anonItem = state.anonInbox.find((a) => a.id === threadId || a.threadId === threadId);
+            if (!anonItem) {
+              const peerUser = USERS.find((u) => u.id === otherId);
+              anonItem = {
+                id: threadId,
+                threadId,
+                senderId: row.sender_id,
+                peerId: otherId,
+                fromAlias: isIncoming ? (parsed.fromAlias || 'Secret Admirer') : (`To: ${peerUser ? peerUser.name : 'Member'}`),
+                vibe: parsed.vibe || '💌 Secret Note',
+                text: parsed.text || '',
+                accepted: !isIncoming,
+                exchanges: 1,
+                createdAt: new Date(row.created_at).getTime(),
+                expiresAt: new Date(row.expires_at).getTime(),
+                messages: [],
+              };
+              state.anonInbox.unshift(anonItem);
+              changed = true;
+            }
+            if (!Array.isArray(anonItem.messages)) anonItem.messages = [];
+            const msgKey = 'sbm_' + row.id;
+            if (!anonItem.messages.some((m) => m.id === msgKey || m.remoteId === row.id)) {
+              const msgObj = {
+                id: msgKey,
+                remoteId: row.id,
+                sender: isIncoming ? 'anon' : 'me',
+                type: parsed.msgType || 'text',
+                text: parsed.text || '',
+                stickerId: parsed.stickerId || '',
+                photoUrl: parsed.photoUrl || '',
+                caption: parsed.caption || '',
+                duration: parsed.duration || '',
+                audioUrl: parsed.audioUrl || '',
+                createdAt: new Date(row.created_at).getTime(),
+                expiresAt: new Date(row.expires_at).getTime(),
+              };
+              anonItem.messages.push(msgObj);
+              if (anonItem.messages.length > 1) anonItem.accepted = true;
+              if (isIncoming && hasInitialMessagesLoaded) receivedNewIncoming = true;
+              changed = true;
+            }
+            continue;
+          }
           const viewingThisThread = state.activeTab === 'chat' && state.activeUserId === otherId && !document.hidden;
 
           if (!state.messages[otherId]) state.messages[otherId] = [];
