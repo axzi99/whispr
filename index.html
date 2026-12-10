@@ -436,13 +436,7 @@
           <i data-lucide="message-circle" class="w-4 h-4"></i>
           <span id="nav-unread-badge" class="hidden absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 flex items-center justify-center text-[10px] rounded-full bg-blush-300 text-ink-950 font-semibold">0</span>
         </button>
-        <button data-tab="cosmic" aria-label="Cosmic" title="Cosmic" class="tab-btn relative flex items-center justify-center p-2 sm:px-3 sm:py-2 rounded-full transition-all shrink-0">
-          <i data-lucide="moon" class="w-4 h-4"></i>
-        </button>
-        <button data-tab="archive" aria-label="Archive" title="Archive" class="tab-btn relative flex items-center justify-center p-2 sm:px-3 sm:py-2 rounded-full transition-all shrink-0">
-          <i data-lucide="archive" class="w-4 h-4"></i>
-          <span id="nav-archive-count" class="hidden absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 flex items-center justify-center text-[10px] rounded-full bg-ink-800 border border-ink-600 text-blush-300 font-semibold">0</span>
-        </button>
+        <!-- Archive & Cosmic moved under Profile -->
         <button id="btn-nav-add-friends" type="button" aria-label="Find &amp; Add Friends" title="Find &amp; Add Friends" class="relative flex items-center justify-center p-2 sm:px-3 sm:py-2 rounded-full text-zinc-400 hover:text-blush-200 hover:bg-ink-850 transition-all shrink-0">
           <i data-lucide="user-plus" class="w-4 h-4"></i>
         </button>
@@ -722,6 +716,18 @@
 
     <!-- ==================== PHOTO ARCHIVE VIEW ==================== -->
     <section id="view-archive" class="hidden max-w-4xl w-full mx-auto space-y-5 pb-10">
+      <div id="archive-own-subnav" class="flex items-center gap-1.5 bg-ink-900 border border-ink-700/80 rounded-2xl p-1.5 w-fit">
+        <button data-tab="profile" class="profile-subtab-btn px-3 py-1.5 rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5">
+          <i data-lucide="user" class="w-3.5 h-3.5"></i><span>Profile</span>
+        </button>
+        <button data-tab="archive" class="profile-subtab-btn px-3 py-1.5 rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5">
+          <i data-lucide="archive" class="w-3.5 h-3.5"></i><span>Photo Archive</span>
+          <span class="profile-archive-count hidden px-1.5 py-0.2 rounded-full bg-ink-800 border border-ink-600 text-[10px] text-blush-300 font-semibold">0</span>
+        </button>
+        <button data-tab="cosmic" class="profile-subtab-btn px-3 py-1.5 rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5">
+          <i data-lucide="moon" class="w-3.5 h-3.5"></i><span>Cosmic</span>
+        </button>
+      </div>
       <div class="bg-ink-900 border border-ink-700/80 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div class="flex items-center gap-2">
@@ -746,6 +752,18 @@
 
     <!-- ==================== COSMIC VIEW ==================== -->
     <section id="view-cosmic" class="hidden max-w-5xl w-full mx-auto space-y-5 pb-12">
+      <div id="cosmic-own-subnav" class="flex items-center gap-1.5 bg-ink-900 border border-ink-700/80 rounded-2xl p-1.5 w-fit">
+        <button data-tab="profile" class="profile-subtab-btn px-3 py-1.5 rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5">
+          <i data-lucide="user" class="w-3.5 h-3.5"></i><span>Profile</span>
+        </button>
+        <button data-tab="archive" class="profile-subtab-btn px-3 py-1.5 rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5">
+          <i data-lucide="archive" class="w-3.5 h-3.5"></i><span>Photo Archive</span>
+          <span class="profile-archive-count hidden px-1.5 py-0.2 rounded-full bg-ink-800 border border-ink-600 text-[10px] text-blush-300 font-semibold">0</span>
+        </button>
+        <button data-tab="cosmic" class="profile-subtab-btn px-3 py-1.5 rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5">
+          <i data-lucide="moon" class="w-3.5 h-3.5"></i><span>Cosmic</span>
+        </button>
+      </div>
       <!-- Top Row: Daily Horoscope + Moon Phase -->
       <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
         <div id="cosmic-horoscope-card" class="md:col-span-7 bg-ink-900 border border-blush-300/25 rounded-3xl p-5 space-y-3">
@@ -807,6 +825,18 @@
 
     <!-- ==================== PROFILE VIEW ==================== -->
     <section id="view-profile" class="hidden max-w-3xl w-full mx-auto space-y-5 pb-10">
+      <div id="profile-own-subnav" class="flex items-center gap-1.5 bg-ink-900 border border-ink-700/80 rounded-2xl p-1.5 w-fit">
+        <button data-tab="profile" class="profile-subtab-btn px-3 py-1.5 rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5">
+          <i data-lucide="user" class="w-3.5 h-3.5"></i><span>Profile</span>
+        </button>
+        <button data-tab="archive" class="profile-subtab-btn px-3 py-1.5 rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5">
+          <i data-lucide="archive" class="w-3.5 h-3.5"></i><span>Photo Archive</span>
+          <span class="profile-archive-count hidden px-1.5 py-0.2 rounded-full bg-ink-800 border border-ink-600 text-[10px] text-blush-300 font-semibold">0</span>
+        </button>
+        <button data-tab="cosmic" class="profile-subtab-btn px-3 py-1.5 rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5">
+          <i data-lucide="moon" class="w-3.5 h-3.5"></i><span>Cosmic</span>
+        </button>
+      </div>
       <div id="profile-card" class="bg-ink-900 ph-border-frame ph-border-shimmer rounded-3xl overflow-hidden">
         <!-- Rendered by JS -->
       </div>
@@ -1299,6 +1329,9 @@
     </div>
   </div>
 
+  <!-- Screen Flash Overlay (Front Cam & Fallback Flash) -->
+  <div id="camera-flash-overlay" class="hidden fixed inset-0 z-[100] bg-white pointer-events-none"></div>
+
   <!-- ==================== INSTANT SQUARE CAMERA MODAL ==================== -->
   <div id="camera-modal" class="hidden fixed inset-0 z-50 bg-ink-950/95 backdrop-blur-md flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-ink-900 border border-blush-300/30 rounded-3xl overflow-hidden shadow-2xl">
@@ -1309,6 +1342,9 @@
           <span class="px-2 py-0.5 rounded-full bg-ink-850 border border-ink-700 text-[10px] text-blush-200">1:1 Square</span>
         </div>
         <div class="flex items-center gap-1.5">
+          <button id="btn-camera-flash" title="Flash: Off" class="p-1.5 rounded-lg bg-ink-850 hover:bg-ink-800 text-zinc-300 hover:text-blush-200 border border-ink-700 flex items-center gap-1 text-[11px]">
+            <i data-lucide="zap-off" class="w-3.5 h-3.5"></i>
+          </button>
           <button id="btn-camera-flip" title="Flip camera" class="p-1.5 rounded-lg bg-ink-850 hover:bg-ink-800 text-zinc-300 hover:text-blush-200 border border-ink-700">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           </button>
@@ -1703,10 +1739,21 @@
 
     function renderNav() {
       document.querySelectorAll('.tab-btn').forEach((btn) => {
-        const active = btn.dataset.tab === state.activeTab;
+        const isProfileGroup = btn.dataset.tab === 'profile' && (state.activeTab === 'profile' || state.activeTab === 'archive' || state.activeTab === 'cosmic');
+        const active = btn.dataset.tab === state.activeTab || isProfileGroup;
         btn.className = `tab-btn relative flex items-center justify-center p-2 sm:px-3 sm:py-2 rounded-full transition-all shrink-0 ${
           active ? 'bg-blush-300 text-ink-950 shadow-sm' : 'text-zinc-400 hover:text-blush-200'
         }`;
+      });
+      document.querySelectorAll('.profile-subtab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = `profile-subtab-btn px-3 py-1.5 rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5 ${
+          active ? 'bg-blush-300 text-ink-950 font-semibold' : 'text-zinc-400 hover:text-blush-200'
+        }`;
+      });
+      document.querySelectorAll('.profile-archive-count').forEach((el) => {
+        el.textContent = (state.archive || []).length;
+        el.classList.toggle('hidden', (state.archive || []).length === 0);
       });
 
       document.getElementById('view-chat').classList.toggle('hidden', state.activeTab !== 'chat');
@@ -2990,9 +3037,10 @@
       }`;
     }
 
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
+    document.querySelectorAll('.tab-btn, .profile-subtab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.activeTab = btn.dataset.tab;
+        if (state.activeTab === 'profile') state.viewingProfileId = 'me';
         if (state.activeTab === 'chat' && state.activeUserId && state.activeUserId !== 'bot') {
           state.unread[state.activeUserId] = 0;
           if (typeof markThreadSeenInSupabase === 'function') {
@@ -3216,33 +3264,43 @@
       showToast('Update posted (expires in 24h)');
     });
 
-    function archivePostById(pid) {
+    async function archivePostById(pid) {
       const post = state.posts.find((p) => p.id === pid);
       if (!post) return;
       if (post.authorId !== 'me') {
         showToast('You can only archive your own posts');
         return;
       }
+      const expiredAt = simNow() - 1000;
       const existingIdx = (state.archive || []).findIndex((a) => a.postId === pid || (post.photoUrl && a.photoUrl === post.photoUrl));
       if (existingIdx !== -1) {
-        state.archive.splice(existingIdx, 1);
-        saveState();
-        renderAll();
-        showToast('Removed from Archive');
-        return;
+        state.archive[existingIdx].postId = post.id;
+        state.archive[existingIdx].originalExpiresAt = expiredAt;
+      } else {
+        state.archive.unshift({
+          id: 'a_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          postId: post.id,
+          photoUrl: post.photoUrl || '',
+          source: 'feed',
+          caption: post.text || (post.photoUrl ? 'Saved photo update' : 'Saved update'),
+          savedAt: simNow(),
+          originalExpiresAt: expiredAt,
+        });
       }
-      state.archive.unshift({
-        id: 'a_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        postId: post.id,
-        photoUrl: post.photoUrl || '',
-        source: 'feed',
-        caption: post.text || (post.photoUrl ? 'Saved photo update' : 'Saved update'),
-        savedAt: simNow(),
-        originalExpiresAt: post.expiresAt,
-      });
+      state.posts = (state.posts || []).filter((p) => p.id !== pid);
       saveState();
       renderAll();
-      showToast('Post archived');
+      showToast('Archived — hidden from others & moved to Expired');
+      if (post.remoteId && typeof sb !== 'undefined' && sb && sbUserId) {
+        try {
+          const { error: delErr } = await sb.from('posts').delete().eq('id', post.remoteId).eq('user_id', sbUserId);
+          if (delErr) {
+            await sb.from('posts').update({ expires_at: new Date(Date.now() - 1000).toISOString() }).eq('id', post.remoteId).eq('user_id', sbUserId);
+          }
+        } catch (err) {
+          console.warn('Archive remote expire error:', err);
+        }
+      }
     }
 
     async function toggleLikePostById(pid) {
@@ -3410,8 +3468,45 @@
       document.getElementById('camera-captured-img').style.filter = css;
     }
 
+    let cameraFlashOn = false;
+    let hardwareTorchActive = false;
+
+    function updateCameraFlashUI() {
+      const btn = document.getElementById('btn-camera-flash');
+      if (!btn) return;
+      btn.title = cameraFlashOn ? 'Flash: ON' : 'Flash: Off';
+      btn.className = cameraFlashOn
+        ? 'p-1.5 rounded-lg bg-amber-400/20 text-amber-300 border border-amber-400/50 flex items-center gap-1 text-[11px]'
+        : 'p-1.5 rounded-lg bg-ink-850 hover:bg-ink-800 text-zinc-300 hover:text-blush-200 border border-ink-700 flex items-center gap-1 text-[11px]';
+      btn.innerHTML = `<i data-lucide="${cameraFlashOn ? 'zap' : 'zap-off'}" class="w-3.5 h-3.5"></i>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function applyCameraTorch(on) {
+      hardwareTorchActive = false;
+      if (!cameraStream) return;
+      const track = cameraStream.getVideoTracks()[0];
+      if (!track || typeof track.getCapabilities !== 'function') return;
+      try {
+        const caps = track.getCapabilities();
+        if (caps && caps.torch) {
+          await track.applyConstraints({ advanced: [{ torch: Boolean(on) }] });
+          hardwareTorchActive = Boolean(on);
+        }
+      } catch (err) {
+        hardwareTorchActive = false;
+      }
+    }
+
     function stopCameraStream() {
       if (cameraStream) {
+        if (hardwareTorchActive) {
+          const track = cameraStream.getVideoTracks()[0];
+          if (track && typeof track.applyConstraints === 'function') {
+            try { track.applyConstraints({ advanced: [{ torch: false }] }); } catch {}
+          }
+        }
+        hardwareTorchActive = false;
         cameraStream.getTracks().forEach((t) => t.stop());
         cameraStream = null;
       }
@@ -3432,6 +3527,9 @@
           audio: false,
         });
         video.srcObject = cameraStream;
+        if (cameraFlashOn && cameraFacing === 'environment') {
+          await applyCameraTorch(true);
+        }
       } catch (err) {
         fallback.classList.remove('hidden');
       }
@@ -3480,6 +3578,15 @@
     document.getElementById('btn-chat-camera').addEventListener('click', () => openInstantCamera('chat'));
     document.getElementById('btn-close-camera').addEventListener('click', closeInstantCamera);
 
+    document.getElementById('btn-camera-flash').addEventListener('click', async () => {
+      cameraFlashOn = !cameraFlashOn;
+      updateCameraFlashUI();
+      if (cameraFacing === 'environment') {
+        await applyCameraTorch(cameraFlashOn);
+      }
+      showToast(cameraFlashOn ? 'Camera flash ON' : 'Camera flash OFF');
+    });
+
     document.getElementById('btn-camera-flip').addEventListener('click', () => {
       cameraFacing = cameraFacing === 'environment' ? 'user' : 'environment';
       startCameraStream();
@@ -3492,11 +3599,17 @@
       });
     });
 
-    document.getElementById('btn-camera-shutter').addEventListener('click', () => {
+    document.getElementById('btn-camera-shutter').addEventListener('click', async () => {
       const video = document.getElementById('camera-video');
       if (!cameraStream || !video.videoWidth) {
         document.getElementById('btn-camera-demo-snap').click();
         return;
+      }
+      const flashOverlay = document.getElementById('camera-flash-overlay');
+      const useScreenFlash = cameraFlashOn && (cameraFacing === 'user' || !hardwareTorchActive);
+      if (useScreenFlash && flashOverlay) {
+        flashOverlay.classList.remove('hidden');
+        await new Promise((r) => setTimeout(r, 220));
       }
       const sDim = Math.min(video.videoWidth, video.videoHeight);
       const size = Math.min(sDim, 1080);
@@ -3513,6 +3626,9 @@
       }
       ctx.drawImage(video, sx, sy, sDim, sDim, 0, 0, size, size);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (useScreenFlash && flashOverlay) {
+        flashOverlay.classList.add('hidden');
+      }
       stopCameraStream();
       showCapturedPreview(canvas.toDataURL('image/jpeg', 0.92));
     });
@@ -3813,6 +3929,8 @@
       const tone = isMe ? analyzeBotTone() : (isFriend ? (p.tone || null) : null);
 
       document.getElementById('visitors-card').classList.toggle('hidden', !isMe);
+      const ownSubnav = document.getElementById('profile-own-subnav');
+      if (ownSubnav) ownSubnav.classList.toggle('hidden', !isMe);
       const friendsCard = document.getElementById('profile-friends-card');
       if (friendsCard) {
         friendsCard.classList.toggle('hidden', !isMe);
