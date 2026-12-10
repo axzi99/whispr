@@ -936,10 +936,11 @@
             </div>
           </div>
           <div>
-            <label class="block text-[11px] text-zinc-400 mb-1.5">Your Zodiac Sign</label>
-            <div id="signup-zodiac-grid" class="grid grid-cols-3 gap-1.5">
-              <!-- Rendered by JS -->
+            <div class="flex items-center justify-between mb-1">
+              <label for="signup-birthdate-input" class="block text-[11px] text-zinc-400">Birthdate</label>
+              <span id="signup-zodiac-preview" class="text-[11px] text-blush-200 font-medium">Enter birthdate to detect Zodiac ✨</span>
             </div>
+            <input id="signup-birthdate-input" type="date" class="w-full bg-ink-950 border border-ink-700/80 rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-blush-300/60" />
           </div>
         </div>
 
@@ -1811,8 +1812,9 @@
               <button data-select-user="${u.id}" class="w-full text-left p-2.5 rounded-xl flex items-center gap-3 transition-all ${
                 isActive ? 'bg-blush-300/15 border border-blush-300/30' : 'hover:bg-ink-850 border border-transparent'
               }">
-                <div class="w-10 h-10 rounded-full bg-ink-800 text-blush-200 border border-ink-700 flex items-center justify-center font-semibold text-sm shrink-0">
-                  ${escapeHtml(u.initials || '?')}
+                <div class="relative shrink-0">
+                  ${avatarHtml(u, 'w-10 h-10 text-xs')}
+                  <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ${u.online ? 'bg-emerald-400' : 'bg-zinc-600'} ring-2 ring-ink-900"></span>
                 </div>
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center justify-between gap-1">
@@ -1881,11 +1883,7 @@
               isActive ? 'bg-blush-300/15 border border-blush-300/30' : 'hover:bg-ink-850 border border-transparent'
             }">
               <div class="relative shrink-0">
-                <div class="w-10 h-10 rounded-full ${
-                  isActive ? 'bg-blush-300 text-ink-950' : 'bg-ink-800 text-blush-200 border border-ink-700'
-                } flex items-center justify-center font-semibold text-sm">
-                  ${u.initials}
-                </div>
+                ${avatarHtml(u, 'w-10 h-10 text-xs')}
                 <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ${u.online ? 'bg-emerald-400' : 'bg-zinc-600'} ring-2 ring-ink-900"></span>
               </div>
               <div class="flex-1 min-w-0">
@@ -1914,7 +1912,7 @@
               (u) => `
               <div class="p-2 rounded-xl bg-ink-950/60 border border-ink-800 flex items-center justify-between gap-2">
                 <button data-visit-profile="${u.id}" class="flex items-center gap-2 min-w-0 text-left">
-                  <div class="w-8 h-8 rounded-full bg-ink-800 text-blush-200 border border-ink-700 flex items-center justify-center text-xs font-semibold shrink-0">${u.initials}</div>
+                  ${avatarHtml(u, 'w-8 h-8 text-xs')}
                   <div class="min-w-0">
                     <div class="text-xs font-medium text-white truncate">${u.name}</div>
                     <div class="text-[10px] text-zinc-500 truncate">${u.handle}</div>
@@ -2035,7 +2033,12 @@
         const realUser = USERS.find((u) => u.id === anonItem.senderId) || USERS[0] || { id: 'anon', name: anonItem.fromAlias || 'Anonymous', handle: '@anon', initials: '🎭' };
         const isRevealed = Boolean(anonItem.revealed && stats.unlocked);
 
-        document.getElementById('active-user-avatar').textContent = isRevealed ? realUser.initials : '🎭';
+        const avatarElAnon = document.getElementById('active-user-avatar');
+        if (isRevealed && realUser.avatarUrl) {
+          avatarElAnon.innerHTML = `<img src="${escapeHtml(realUser.avatarUrl)}" alt="${escapeHtml(realUser.name)}" class="w-full h-full object-cover" />`;
+        } else {
+          avatarElAnon.textContent = isRevealed ? realUser.initials : '🎭';
+        }
         document.getElementById('active-user-name').textContent = isRevealed ? realUser.name : anonItem.fromAlias;
         document.getElementById('active-user-handle').textContent = isRevealed ? realUser.handle : `${anonItem.vibe} · Locked`;
         document.getElementById('active-user-status').textContent = isRevealed
@@ -2195,7 +2198,16 @@
       const isBot = foundUser.id === 'bot';
       const user = foundUser;
       const displayName = getChatDisplayName(user);
-      document.getElementById('active-user-avatar').textContent = user.initials;
+      const activeAvatarEl = document.getElementById('active-user-avatar');
+      if (!isBot && user.avatarUrl) {
+        activeAvatarEl.innerHTML = `<img src="${escapeHtml(user.avatarUrl)}" alt="${escapeHtml(displayName)}" class="w-full h-full object-cover" />`;
+      } else {
+        activeAvatarEl.textContent = user.initials;
+      }
+      const activeDotEl = document.getElementById('active-user-dot');
+      if (activeDotEl) {
+        activeDotEl.className = `absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-ink-900 ${isBot ? 'hidden' : (user.online ? 'bg-emerald-400' : 'bg-zinc-600')}`;
+      }
       document.getElementById('active-user-name').textContent = displayName;
       document.getElementById('active-user-handle').textContent = displayName !== user.name ? `${user.name} · ${user.handle}` : user.handle;
       document.getElementById('active-user-status').textContent = isBot
@@ -3633,6 +3645,15 @@
       const list = (state.visitorsByProfile[targetProfileId] || []).filter((v) => v.visitorId !== visitorId);
       list.unshift({ visitorId, visitedAt: simNow() });
       state.visitorsByProfile[targetProfileId] = list;
+      if (visitorId === 'me' && targetProfileId !== 'me' && typeof sb !== 'undefined' && sb && typeof sbUserId !== 'undefined' && sbUserId) {
+        sb.from('profile_visits').upsert({
+          visitor_id: sbUserId,
+          visited_id: targetProfileId,
+          visited_at: new Date().toISOString(),
+        }, { onConflict: 'visitor_id,visited_id' }).then(({ error }) => {
+          if (error) console.warn('Profile visit sync error:', error);
+        });
+      }
       return true;
     }
 
@@ -3644,6 +3665,9 @@
       }
       saveState();
       renderAll();
+      if (typeof loadSupabaseProfileVisits === 'function') {
+        loadSupabaseProfileVisits();
+      }
     }
 
     function renderProfileView() {
@@ -5533,33 +5557,43 @@
       }
     });
 
-    // Sign-Up Modal (with Zodiac selection)
-    let signupSelectedZodiac = state.myProfile.zodiac || 'Pisces';
-    function renderSignupZodiacGrid() {
-      const grid = document.getElementById('signup-zodiac-grid');
-      if (!grid) return;
-      grid.innerHTML = Object.keys(ZODIAC_DATA)
-        .map((z) => {
-          const info = ZODIAC_DATA[z];
-          const active = z === signupSelectedZodiac;
-          return `
-            <button type="button" data-signup-zodiac="${z}" class="p-2 rounded-xl border text-left transition-all ${
-              active ? 'bg-blush-300 text-ink-950 border-blush-300 font-semibold' : 'bg-ink-950 border-ink-800 text-zinc-300 hover:border-blush-300/40'
-            }">
-              <div class="text-xs">${info.symbol} ${z}</div>
-              <div class="text-[9px] opacity-75">${info.element}</div>
-            </button>
-          `;
-        })
-        .join('');
+    // Sign-Up Modal (Birthdate -> auto-detected Zodiac)
+    function getZodiacFromBirthdate(dateStr) {
+      if (!dateStr || !dateStr.includes('-')) return 'Pisces';
+      const parts = dateStr.split('-');
+      const m = parseInt(parts[1], 10);
+      const d = parseInt(parts[2], 10);
+      if (!m || !d) return 'Pisces';
+      if ((m === 12 && d >= 22) || (m === 1 && d <= 19)) return 'Capricorn';
+      if ((m === 1 && d >= 20) || (m === 2 && d <= 18)) return 'Aquarius';
+      if ((m === 2 && d >= 19) || (m === 3 && d <= 20)) return 'Pisces';
+      if ((m === 3 && d >= 21) || (m === 4 && d <= 19)) return 'Aries';
+      if ((m === 4 && d >= 20) || (m === 5 && d <= 20)) return 'Taurus';
+      if ((m === 5 && d >= 21) || (m === 6 && d <= 20)) return 'Gemini';
+      if ((m === 6 && d >= 21) || (m === 7 && d <= 22)) return 'Cancer';
+      if ((m === 7 && d >= 23) || (m === 8 && d <= 22)) return 'Leo';
+      if ((m === 8 && d >= 23) || (m === 9 && d <= 22)) return 'Virgo';
+      if ((m === 9 && d >= 23) || (m === 10 && d <= 22)) return 'Libra';
+      if ((m === 10 && d >= 23) || (m === 11 && d <= 21)) return 'Scorpio';
+      return 'Sagittarius';
     }
 
-    document.getElementById('signup-zodiac-grid').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-signup-zodiac]');
-      if (!btn) return;
-      signupSelectedZodiac = btn.dataset.signupZodiac;
-      renderSignupZodiacGrid();
-    });
+    let signupSelectedZodiac = state.myProfile.zodiac || 'Pisces';
+    function updateSignupZodiacPreview() {
+      const bdInput = document.getElementById('signup-birthdate-input');
+      const prevEl = document.getElementById('signup-zodiac-preview');
+      if (!bdInput || !prevEl) return;
+      const val = bdInput.value;
+      if (!val) {
+        prevEl.textContent = 'Enter birthdate to detect Zodiac ✨';
+        return;
+      }
+      signupSelectedZodiac = getZodiacFromBirthdate(val);
+      const info = ZODIAC_DATA[signupSelectedZodiac] || ZODIAC_DATA.Pisces;
+      prevEl.textContent = `${info.symbol} ${signupSelectedZodiac} · ${info.element}`;
+    }
+
+    document.getElementById('signup-birthdate-input').addEventListener('change', updateSignupZodiacPreview);
 
     let authMode = 'signup';
     function setAuthMode(mode) {
@@ -5613,6 +5647,14 @@
           const name = document.getElementById('signup-name-input').value.trim() || email.split('@')[0];
           const rawHandle = document.getElementById('signup-handle-input').value.trim() || ('@' + email.split('@')[0].replace(/[^a-zA-Z0-9._]/g, ''));
           const handle = rawHandle.startsWith('@') ? rawHandle : '@' + rawHandle;
+          const birthdate = document.getElementById('signup-birthdate-input').value;
+          if (!birthdate) {
+            showAuthStatus('Please enter your birthdate.');
+            btn.disabled = false;
+            btn.textContent = 'Create Account';
+            return;
+          }
+          signupSelectedZodiac = getZodiacFromBirthdate(birthdate);
 
           const redirectUrl = window.location.origin !== 'null'
             ? window.location.origin + window.location.pathname
@@ -5622,7 +5664,7 @@
             password,
             options: {
               emailRedirectTo: redirectUrl,
-              data: { display_name: name, username: handle.replace(/^@/, ''), zodiac: signupSelectedZodiac }
+              data: { display_name: name, username: handle.replace(/^@/, ''), zodiac: signupSelectedZodiac, birthdate }
             }
           });
           if (error) {
@@ -5632,6 +5674,7 @@
           state.myProfile.name = name;
           state.myProfile.handle = handle;
           state.myProfile.initials = name.charAt(0).toUpperCase();
+          state.myProfile.birthdate = birthdate;
           state.myProfile.zodiac = signupSelectedZodiac;
           saveState();
 
@@ -5640,7 +5683,7 @@
             state.signedUp = true;
             saveState();
             await syncProfileToSupabase();
-            await Promise.all([loadSupabaseUsers(), loadSupabaseFriendships(), loadSupabaseFeed(), loadSupabaseMessages()]);
+            await Promise.all([loadSupabaseUsers(), loadSupabaseFriendships(), loadSupabaseFeed(), loadSupabaseMessages(), loadSupabaseProfileVisits()]);
             document.getElementById('signup-modal').classList.add('hidden');
             renderAll();
             showToast(`Welcome to Whispr, ${name}!`);
@@ -5668,7 +5711,7 @@
             state.signedUp = true;
             _origSaveState();
             await syncProfileToSupabase();
-            await Promise.all([loadSupabaseUsers(), loadSupabaseFriendships(), loadSupabaseFeed(), loadSupabaseMessages()]);
+            await Promise.all([loadSupabaseUsers(), loadSupabaseFriendships(), loadSupabaseFeed(), loadSupabaseMessages(), loadSupabaseProfileVisits()]);
             document.getElementById('signup-modal').classList.add('hidden');
             renderAll();
             showToast(`Welcome back, ${state.myProfile.name}!`);
@@ -5695,14 +5738,14 @@
         state = buildInitialState();
         _origSaveState();
         renderAll();
-        renderSignupZodiacGrid();
+        updateSignupZodiacPreview();
         setAuthMode('login');
         document.getElementById('signup-modal').classList.remove('hidden');
         showToast('Logged out');
       }
     });
 
-    renderSignupZodiacGrid();
+    updateSignupZodiacPreview();
 
     // ==================== BOT VAULT, TONE, VOICE, COMMENTS & NOTIFICATIONS ====================
     function analyzeBotTone() {
@@ -6159,6 +6202,7 @@
           tone_feeling: myTone ? myTone.feeling : null,
           note_text: myNote ? myNote.text : null,
           note_expires_at: myNote && myNote.expiresAt ? new Date(myNote.expiresAt).toISOString() : null,
+          visit_status_on: mp.visitStatusOn !== false,
           updated_at: new Date().toISOString()
         };
         let { error } = await sb.from('profiles').upsert(fullPayload);
@@ -6293,7 +6337,7 @@
             zodiac: row.zodiac || 'Pisces',
             online: isOnline,
             lastSeenAt: lastActiveMs,
-            visitStatusOn: true,
+            visitStatusOn: row.visit_status_on !== false,
             avatarUrl: row.avatar_url || '',
             avatarFrame: row.avatar_frame || 'none',
             bio: row.bio || '',
@@ -6555,6 +6599,49 @@
       }
     }
 
+    async function loadSupabaseProfileVisits() {
+      if (!sb || !sbUserId) return;
+      try {
+        const viewingId = state.viewingProfileId && state.viewingProfileId !== 'me' ? state.viewingProfileId : null;
+        let query = sb
+          .from('profile_visits')
+          .select('visitor_id, visited_id, visited_at')
+          .order('visited_at', { ascending: false })
+          .limit(50);
+        if (viewingId) {
+          query = query.or(`visited_id.eq.${sbUserId},visited_id.eq.${viewingId}`);
+        } else {
+          query = query.eq('visited_id', sbUserId);
+        }
+        const { data, error } = await query;
+        if (error) {
+          console.warn('Supabase profile visits load error:', error);
+          return;
+        }
+        if (!data) return;
+        if (!state.visitorsByProfile) state.visitorsByProfile = { me: [] };
+        const byTarget = { me: [] };
+        if (viewingId) byTarget[viewingId] = [];
+        for (const row of data) {
+          const targetKey = row.visited_id === sbUserId ? 'me' : row.visited_id;
+          const visitorKey = row.visitor_id === sbUserId ? 'me' : row.visitor_id;
+          if (!byTarget[targetKey]) byTarget[targetKey] = [];
+          if (!byTarget[targetKey].some((v) => v.visitorId === visitorKey)) {
+            byTarget[targetKey].push({
+              visitorId: visitorKey,
+              visitedAt: row.visited_at ? new Date(row.visited_at).getTime() : Date.now(),
+            });
+          }
+        }
+        state.visitorsByProfile.me = byTarget.me;
+        if (viewingId) state.visitorsByProfile[viewingId] = byTarget[viewingId] || [];
+        _origSaveState();
+        if (state.activeTab === 'profile') renderProfileView();
+      } catch (err) {
+        console.warn('Supabase profile visits load skipped:', err);
+      }
+    }
+
     async function initSupabase() {
       if (!sb) return;
       try {
@@ -6565,13 +6652,14 @@
           document.getElementById('signup-modal').classList.add('hidden');
           await loadMyProfileFromSupabase(session.user);
           await syncProfileToSupabase();
-          await Promise.all([loadSupabaseUsers(), loadSupabaseFriendships(), loadSupabaseFeed(), loadSupabaseMessages()]);
+          await Promise.all([loadSupabaseUsers(), loadSupabaseFriendships(), loadSupabaseFeed(), loadSupabaseMessages(), loadSupabaseProfileVisits()]);
           renderAll();
           if (!window._whisprMsgPoll) {
             window._whisprMsgPoll = setInterval(() => {
               if (sbUserId) {
                 loadSupabaseMessages();
                 loadSupabaseFriendships();
+                loadSupabaseProfileVisits();
               }
             }, 4000);
           }
@@ -6605,9 +6693,12 @@
             .on('postgres_changes', { event: '*', schema: 'public', table: 'friendships' }, () => {
               loadSupabaseFriendships();
             })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'profile_visits' }, () => {
+              loadSupabaseProfileVisits();
+            })
             .subscribe();
         } else {
-          renderSignupZodiacGrid();
+          updateSignupZodiacPreview();
           document.getElementById('signup-modal').classList.remove('hidden');
         }
       } catch (err) {
