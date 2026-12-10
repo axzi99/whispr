@@ -894,8 +894,8 @@
     </div>
   </div>
 
-  <!-- ==================== ACCOUNT SIGN-UP MODAL (WITH ZODIAC) ==================== -->
-  <div id="signup-modal" class="hidden fixed inset-0 z-50 bg-ink-950/95 backdrop-blur-md flex items-center justify-center p-4">
+  <!-- ==================== ACCOUNT SIGN-UP / LOG-IN GATE ==================== -->
+  <div id="signup-modal" class="fixed inset-0 z-50 bg-ink-950/95 backdrop-blur-md flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-ink-900 border border-blush-300/35 rounded-3xl p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="text-center space-y-1">
         <div class="w-10 h-10 rounded-2xl bg-blush-300 text-ink-950 flex items-center justify-center mx-auto mb-2">
@@ -908,30 +908,50 @@
           </svg>
         </div>
         <h3 class="text-lg font-semibold text-white">Welcome to Whisp<span class="text-blush-300">r</span></h3>
-        <p class="text-xs text-zinc-400">Set up your profile and pick your zodiac sign for daily horoscopes &amp; member compatibility</p>
+        <p class="text-xs text-zinc-400">Sign up or log in to share 24-hour updates &amp; chat</p>
       </div>
+
+      <!-- Mode Switcher -->
+      <div class="grid grid-cols-2 gap-1 bg-ink-950 p-1 rounded-xl border border-ink-800">
+        <button id="btn-auth-mode-signup" type="button" class="py-1.5 rounded-lg text-xs font-semibold bg-blush-300 text-ink-950 transition-all">Create Account</button>
+        <button id="btn-auth-mode-login" type="button" class="py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-blush-200 transition-all">Log In</button>
+      </div>
+
       <div class="space-y-3">
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-[11px] text-zinc-400 mb-1">Display Name</label>
-            <input id="signup-name-input" type="text" placeholder="Your name" class="w-full bg-ink-950 border border-ink-700/80 rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-blush-300/60" />
-          </div>
-          <div>
-            <label class="block text-[11px] text-zinc-400 mb-1">Handle</label>
-            <input id="signup-handle-input" type="text" placeholder="@you.p24" class="w-full bg-ink-950 border border-ink-700/80 rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-blush-300/60" />
-          </div>
+        <div>
+          <label class="block text-[11px] text-zinc-400 mb-1">Email</label>
+          <input id="auth-email-input" type="email" placeholder="you@example.com" autocomplete="email" class="w-full bg-ink-950 border border-ink-700/80 rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-blush-300/60" />
         </div>
         <div>
-          <label class="block text-[11px] text-zinc-400 mb-1.5">Your Zodiac Sign</label>
-          <div id="signup-zodiac-grid" class="grid grid-cols-3 gap-1.5">
-            <!-- Rendered by JS -->
+          <label class="block text-[11px] text-zinc-400 mb-1">Password</label>
+          <input id="auth-password-input" type="password" placeholder="At least 6 characters" autocomplete="current-password" class="w-full bg-ink-950 border border-ink-700/80 rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-blush-300/60" />
+        </div>
+
+        <div id="signup-extra-fields" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">Display Name</label>
+              <input id="signup-name-input" type="text" placeholder="Your name" class="w-full bg-ink-950 border border-ink-700/80 rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-blush-300/60" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">Handle</label>
+              <input id="signup-handle-input" type="text" placeholder="@you.p24" class="w-full bg-ink-950 border border-ink-700/80 rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-blush-300/60" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1.5">Your Zodiac Sign</label>
+            <div id="signup-zodiac-grid" class="grid grid-cols-3 gap-1.5">
+              <!-- Rendered by JS -->
+            </div>
           </div>
         </div>
+
+        <div id="auth-status-msg" class="hidden rounded-xl px-3 py-2 text-[11px] border"></div>
       </div>
-      <div class="flex items-center justify-between gap-2 pt-1">
-        <button id="btn-signup-skip" type="button" class="px-3 py-2 rounded-xl text-xs text-zinc-400 hover:text-zinc-200">Skip for now</button>
-        <button id="btn-signup-submit" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-blush-300 hover:bg-blush-200 text-ink-950 text-xs font-semibold transition-colors">
-          Complete Sign Up
+
+      <div class="pt-1">
+        <button id="btn-signup-submit" type="button" class="w-full px-4 py-2.5 rounded-xl bg-blush-300 hover:bg-blush-200 text-ink-950 text-xs font-semibold transition-colors">
+          Create Account
         </button>
       </div>
     </div>
@@ -3565,6 +3585,9 @@
                    </button>
                    <button id="btn-profile-add-note" class="px-3.5 py-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-ink-700 text-xs font-medium text-blush-200 transition-colors">
                     ${activeNote ? 'Edit 24h Note' : '+ 24h Note'}
+                   </button>
+                   <button id="btn-logout" class="px-3 py-2 rounded-xl bg-ink-850 hover:bg-rose-500/15 border border-ink-700 hover:border-rose-400/40 text-xs font-medium text-zinc-300 hover:text-rose-200 transition-colors flex items-center gap-1.5">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Log Out
                    </button>`
                 : `<button id="btn-back-my-profile" class="px-3 py-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-ink-700 text-xs text-zinc-300">My Profile</button>
                    ${
@@ -5124,30 +5147,133 @@
       renderSignupZodiacGrid();
     });
 
-    document.getElementById('btn-signup-skip').addEventListener('click', () => {
-      state.signedUp = true;
-      saveState();
-      document.getElementById('signup-modal').classList.add('hidden');
-    });
-
-    document.getElementById('btn-signup-submit').addEventListener('click', () => {
-      const name = document.getElementById('signup-name-input').value.trim() || 'You';
-      const rawHandle = document.getElementById('signup-handle-input').value.trim() || '@you.p24';
-      state.myProfile.name = name;
-      state.myProfile.handle = rawHandle.startsWith('@') ? rawHandle : '@' + rawHandle;
-      state.myProfile.initials = name.charAt(0).toUpperCase();
-      state.myProfile.zodiac = signupSelectedZodiac;
-      state.signedUp = true;
-      saveState();
-      document.getElementById('signup-modal').classList.add('hidden');
-      renderAll();
-      showToast(`Welcome, ${name} (${signupSelectedZodiac})`);
-    });
-
-    if (!state.signedUp) {
-      renderSignupZodiacGrid();
-      document.getElementById('signup-modal').classList.remove('hidden');
+    let authMode = 'signup';
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isSignup = mode === 'signup';
+      document.getElementById('signup-extra-fields').classList.toggle('hidden', !isSignup);
+      document.getElementById('btn-signup-submit').textContent = isSignup ? 'Create Account' : 'Log In';
+      document.getElementById('btn-auth-mode-signup').className = isSignup
+        ? 'py-1.5 rounded-lg text-xs font-semibold bg-blush-300 text-ink-950 transition-all'
+        : 'py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-blush-200 transition-all';
+      document.getElementById('btn-auth-mode-login').className = !isSignup
+        ? 'py-1.5 rounded-lg text-xs font-semibold bg-blush-300 text-ink-950 transition-all'
+        : 'py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-blush-200 transition-all';
+      document.getElementById('auth-status-msg').classList.add('hidden');
     }
+    function showAuthStatus(msg, isError = true) {
+      const el = document.getElementById('auth-status-msg');
+      el.textContent = msg;
+      el.className = isError
+        ? 'rounded-xl px-3 py-2 text-[11px] border border-rose-400/40 bg-rose-500/10 text-rose-200'
+        : 'rounded-xl px-3 py-2 text-[11px] border border-blush-300/40 bg-blush-300/10 text-blush-100';
+      el.classList.remove('hidden');
+    }
+
+    document.getElementById('btn-auth-mode-signup').addEventListener('click', () => setAuthMode('signup'));
+    document.getElementById('btn-auth-mode-login').addEventListener('click', () => setAuthMode('login'));
+
+    document.getElementById('btn-signup-submit').addEventListener('click', async () => {
+      const email = document.getElementById('auth-email-input').value.trim();
+      const password = document.getElementById('auth-password-input').value;
+      const btn = document.getElementById('btn-signup-submit');
+
+      if (!email || !email.includes('@')) {
+        showAuthStatus('Please enter a valid email address.');
+        return;
+      }
+      if (!password || password.length < 6) {
+        showAuthStatus('Password must be at least 6 characters.');
+        return;
+      }
+      if (!sb) {
+        showAuthStatus('Database connection unavailable. Please refresh.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = authMode === 'signup' ? 'Creating account...' : 'Logging in...';
+
+      try {
+        if (authMode === 'signup') {
+          const name = document.getElementById('signup-name-input').value.trim() || email.split('@')[0];
+          const rawHandle = document.getElementById('signup-handle-input').value.trim() || ('@' + email.split('@')[0].replace(/[^a-zA-Z0-9._]/g, ''));
+          const handle = rawHandle.startsWith('@') ? rawHandle : '@' + rawHandle;
+
+          const { data, error } = await sb.auth.signUp({
+            email,
+            password,
+            options: { data: { display_name: name, username: handle.replace(/^@/, ''), zodiac: signupSelectedZodiac } }
+          });
+          if (error) {
+            showAuthStatus(error.message);
+            return;
+          }
+          state.myProfile.name = name;
+          state.myProfile.handle = handle;
+          state.myProfile.initials = name.charAt(0).toUpperCase();
+          state.myProfile.zodiac = signupSelectedZodiac;
+
+          if (data.session && data.user) {
+            sbUserId = data.user.id;
+            state.signedUp = true;
+            saveState();
+            await syncProfileToSupabase();
+            await loadSupabaseFeed();
+            document.getElementById('signup-modal').classList.add('hidden');
+            renderAll();
+            showToast(`Welcome to Whispr, ${name}!`);
+          } else {
+            showAuthStatus('Account created! Check your email to confirm, then switch to Log In.', false);
+            setAuthMode('login');
+          }
+        } else {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) {
+            showAuthStatus(error.message);
+            return;
+          }
+          if (data.session && data.user) {
+            sbUserId = data.user.id;
+            const { data: prof } = await sb.from('profiles').select('*').eq('id', sbUserId).maybeSingle();
+            if (prof) {
+              state.myProfile.name = prof.display_name || state.myProfile.name;
+              state.myProfile.handle = prof.username ? '@' + prof.username : state.myProfile.handle;
+              state.myProfile.initials = (state.myProfile.name || 'Y').charAt(0).toUpperCase();
+              if (prof.zodiac) state.myProfile.zodiac = prof.zodiac;
+              if (prof.bio) state.myProfile.bio = prof.bio;
+              if (prof.avatar_frame) state.myProfile.avatarFrame = prof.avatar_frame;
+            }
+            state.signedUp = true;
+            saveState();
+            await loadSupabaseFeed();
+            document.getElementById('signup-modal').classList.add('hidden');
+            renderAll();
+            showToast(`Welcome back, ${state.myProfile.name}!`);
+          }
+        }
+      } catch (err) {
+        showAuthStatus(err?.message || 'Authentication failed. Please try again.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = authMode === 'signup' ? 'Create Account' : 'Log In';
+      }
+    });
+
+    document.addEventListener('click', async (e) => {
+      if (e.target.closest('#btn-logout')) {
+        if (sb) await sb.auth.signOut();
+        sbUserId = null;
+        state.signedUp = false;
+        saveState();
+        renderSignupZodiacGrid();
+        setAuthMode('login');
+        document.getElementById('signup-modal').classList.remove('hidden');
+        showToast('Logged out');
+      }
+    });
+
+    renderSignupZodiacGrid();
 
     // ==================== BOT VAULT, TONE, VOICE, COMMENTS & NOTIFICATIONS ====================
     function analyzeBotTone() {
@@ -5644,13 +5770,11 @@
     async function initSupabase() {
       if (!sb) return;
       try {
-        let { data: { session } } = await sb.auth.getSession();
-        if (!session) {
-          const res = await sb.auth.signInAnonymously();
-          session = res?.data?.session || null;
-        }
+        const { data: { session } } = await sb.auth.getSession();
         if (session && session.user) {
           sbUserId = session.user.id;
+          state.signedUp = true;
+          document.getElementById('signup-modal').classList.add('hidden');
           await syncProfileToSupabase();
           await loadSupabaseFeed();
           sb.channel('whispr-public-posts')
@@ -5658,9 +5782,12 @@
               loadSupabaseFeed();
             })
             .subscribe();
+        } else {
+          renderSignupZodiacGrid();
+          document.getElementById('signup-modal').classList.remove('hidden');
         }
       } catch (err) {
-        console.warn('Supabase init running in local mode:', err);
+        console.warn('Supabase auth check:', err);
       }
     }
 
