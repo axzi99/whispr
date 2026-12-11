@@ -485,8 +485,233 @@
 .emoji-btn{height:38px;border-radius:10px;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;transition:transform .12s,background .12s}
 .emoji-btn:hover{background:rgba(247,178,201,.2);transform:scale(1.18)}
 .sticker-pop{animation:chibiBounce 1.4s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.tarot-glow,.tarot-glow-rev,.ph-shoot,.ph-wave,.ph-flutter,.ph-snow,.ph-sun,.ph-bg-sunset,.ph-bg-galaxy,.ph-bg-ocean,.ph-bg-candy,.ph-bg-snow,.ph-bg-matcha,.ph-bg-butterflies,.ph-border-spin,.ph-border-candy,.ph-border-aurora,.ph-border-heartbeat,.ph-border-twinkle,.ph-border-twinkle::before,.ph-border-twinkle::after,.ph-border-ribbon,.ph-border-ribbon::after,.pfp-ring-rainbow,.pfp-ring-heartbeat,.pfp-ring-galaxy,.pfp-ring-candy,.pfp-orbit,.pfp-bob{animation:none!important}}
+/* ===== More Cute Chat Themes ===== */
+.chat-theme-peach{background:radial-gradient(circle at 75% 18%,rgba(253,186,116,.18),transparent 52%),linear-gradient(180deg,rgba(46,24,24,.86) 0%,rgba(18,12,15,.95) 100%)}
+.chat-theme-cottoncandy{background:radial-gradient(circle at 22% 20%,rgba(125,211,252,.16),transparent 50%),radial-gradient(circle at 80% 75%,rgba(249,168,212,.16),transparent 50%),linear-gradient(180deg,rgba(26,22,42,.88) 0%,rgba(16,12,22,.95) 100%)}
+.chat-theme-honeybee{background:radial-gradient(circle at 72% 22%,rgba(253,224,71,.14),transparent 50%),linear-gradient(180deg,rgba(36,28,14,.86) 0%,rgba(16,14,12,.95) 100%)}
+.chat-theme-ocean{background:radial-gradient(circle at 25% 20%,rgba(56,189,248,.18),transparent 52%),linear-gradient(180deg,rgba(12,26,46,.88) 0%,rgba(10,14,24,.95) 100%)}
+.chat-theme-butterflies{background:radial-gradient(circle at 70% 25%,rgba(216,180,254,.2),transparent 52%),linear-gradient(180deg,rgba(32,16,48,.88) 0%,rgba(14,10,22,.95) 100%)}
+.chat-theme-bunny{background:radial-gradient(circle at 50% 18%,rgba(253,232,239,.14),transparent 55%),linear-gradient(180deg,rgba(38,22,32,.86) 0%,rgba(16,12,16,.95) 100%)}
+.chat-theme-berry{background:radial-gradient(circle at 28% 22%,rgba(192,132,252,.2),transparent 52%),linear-gradient(180deg,rgba(28,12,38,.9) 0%,rgba(12,8,18,.96) 100%)}
+.chat-theme-snow{background:radial-gradient(circle at 75% 20%,rgba(186,230,253,.16),transparent 52%),linear-gradient(180deg,rgba(20,28,48,.88) 0%,rgba(11,14,24,.95) 100%)}
+
+/* ===== Detailed Animated Header Frames ===== */
+@keyframes phOrbSpin{to{transform:rotate(360deg)}}
+@keyframes phSwayGentle{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.05)}}
+@keyframes phScanLine{0%{transform:translateY(-100%);opacity:0}15%{opacity:.55}85%{opacity:.55}100%{transform:translateY(420%);opacity:0}}
+@keyframes phGemPulse{0%,100%{filter:drop-shadow(0 0 4px rgba(247,178,201,.55));transform:scale(1)}50%{filter:drop-shadow(0 0 10px rgba(253,230,138,.9));transform:scale(1.12)}}
+@keyframes phWingFlap{0%,100%{transform:scaleX(1) rotate(0deg)}50%{transform:scaleX(.86) rotate(-5deg)}}
+.ph-border-filigree{border:2.5px solid rgba(253,230,138,.75);box-shadow:0 0 24px rgba(253,230,138,.2),inset 0 0 18px rgba(247,178,201,.14)}
+.ph-border-sakura-bough{border:2.5px solid rgba(247,178,201,.78);box-shadow:0 0 24px rgba(247,178,201,.22),inset 0 0 14px rgba(244,114,182,.12)}
+.ph-border-celestial{border:2.5px solid rgba(196,181,253,.78);box-shadow:0 0 26px rgba(139,92,246,.28),inset 0 0 18px rgba(167,139,250,.15)}
+.ph-border-cyber-prism{border:2px solid rgba(103,232,249,.75);box-shadow:0 0 22px rgba(56,189,248,.24),inset 0 0 16px rgba(244,114,182,.14)}
+.ph-border-coquette{border:3px dashed rgba(251,207,232,.85);box-shadow:0 0 0 3px rgba(247,178,201,.14),0 0 22px rgba(244,114,182,.22)}
+.ph-border-butterfly-arch{border:2.5px solid rgba(216,180,254,.8);box-shadow:0 0 24px rgba(216,180,254,.24),inset 0 0 16px rgba(247,178,201,.12)}
+.ph-border-crystal-heart{border:2.5px solid rgba(244,114,182,.85);box-shadow:0 0 26px rgba(244,114,182,.3),inset 0 0 18px rgba(253,232,239,.12)}
+.ph-border-angel-wings{border:2.5px solid rgba(254,243,199,.82);box-shadow:0 0 26px rgba(253,230,138,.25),inset 0 0 18px rgba(255,255,255,.1)}
+.ph-orb-spin{animation:phOrbSpin 12s linear infinite;transform-origin:center}
+.ph-sway-gentle{animation:phSwayGentle 3.4s ease-in-out infinite}
+.ph-gem-pulse{animation:phGemPulse 2.4s ease-in-out infinite}
+.ph-wing-flap{animation:phWingFlap 2.6s ease-in-out infinite;transform-origin:center}
+.ph-scan-line{animation:phScanLine 4.2s linear infinite}
+@keyframes phFloatBob{0%,100%{transform:translateY(0px)}50%{transform:translateY(-4px)}}
+@keyframes phSteamRise{0%{transform:translateY(2px) scaleX(1);opacity:.2}50%{transform:translateY(-5px) scaleX(1.15);opacity:.85}100%{transform:translateY(-11px) scaleX(.9);opacity:0}}
+@keyframes phBeeBuzz{0%,100%{transform:translate(0,0) rotate(-3deg)}25%{transform:translate(3px,-3px) rotate(4deg)}50%{transform:translate(-2px,-5px) rotate(-4deg)}75%{transform:translate(2px,-1px) rotate(3deg)}}
+.ph-float-bob{animation:phFloatBob 3.2s ease-in-out infinite}
+.ph-steam-rise{animation:phSteamRise 2.6s ease-in-out infinite}
+.ph-bee-buzz{animation:phBeeBuzz 2.8s ease-in-out infinite}
+.ph-border-strawberry-picnic{border:3px solid rgba(249,168,212,.88);box-shadow:0 0 0 3px rgba(254,242,242,.22),0 0 26px rgba(244,114,182,.26),inset 0 0 22px rgba(251,207,232,.18)}
+.ph-border-cat-cafe{border:2.5px solid rgba(192,132,252,.85);box-shadow:0 0 0 2px rgba(233,213,255,.18),0 0 26px rgba(168,85,247,.28),inset 0 0 20px rgba(253,230,138,.12)}
+.ph-border-pastel-gamer{border:2.5px solid rgba(147,197,253,.88);box-shadow:0 0 0 2px rgba(244,114,182,.24),0 0 26px rgba(125,211,252,.28),inset 0 0 20px rgba(249,168,212,.16)}
+.ph-border-botanical-frog{border:2.5px solid rgba(134,239,172,.84);box-shadow:0 0 0 2px rgba(187,247,208,.18),0 0 24px rgba(74,222,128,.24),inset 0 0 20px rgba(167,243,208,.14)}
+.ph-border-dreamy-celestial{border:2.5px solid rgba(253,230,138,.86);box-shadow:0 0 0 2px rgba(129,140,248,.24),0 0 28px rgba(99,102,241,.34),inset 0 0 22px rgba(253,230,138,.14)}
+
+/* ===== Chibi Emote & Gacha ===== */
+@keyframes gachaPop{0%{transform:scale(.6) rotate(-8deg);opacity:0}65%{transform:scale(1.08) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+.gacha-pop{animation:gachaPop .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes chibiWaveArm{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-20deg)}}
+.chibi-wave-arm{animation:chibiWaveArm .75s ease-in-out infinite;transform-origin:68px 72px}
+@media (prefers-reduced-motion:reduce){.tarot-glow,.tarot-glow-rev,.ph-shoot,.ph-wave,.ph-flutter,.ph-snow,.ph-sun,.ph-bg-sunset,.ph-bg-galaxy,.ph-bg-ocean,.ph-bg-candy,.ph-bg-snow,.ph-bg-matcha,.ph-bg-butterflies,.ph-border-spin,.ph-border-candy,.ph-border-aurora,.ph-border-heartbeat,.ph-border-twinkle,.ph-border-twinkle::before,.ph-border-twinkle::after,.ph-border-ribbon,.ph-border-ribbon::after,.pfp-ring-rainbow,.pfp-ring-heartbeat,.pfp-ring-galaxy,.pfp-ring-candy,.pfp-orbit,.pfp-bob,.ph-orb-spin,.ph-sway-gentle,.ph-gem-pulse,.ph-wing-flap,.ph-scan-line,.ph-float-bob,.ph-steam-rise,.ph-bee-buzz,.gacha-pop,.chibi-wave-arm{animation:none!important}}
 </style>
+<script id="cute-frames">
+/* Cute animated frames. <div class="cute-header" data-frame="sakura"><img src="..."></div>
+   <div class="cute-pfp" data-frame="sakura"><img src="..."></div> */
+(()=>{
+const O='#b97f90';
+const c=(x,y,r,f,a='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${a}/>`;
+const e=(x,y,w,h,f,a='')=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${f}" ${a}/>`;
+const p=(d,f,a='')=>`<path d="${d}" fill="${f}" ${a}/>`;
+const r=(x,y,w,h,f,q=3,a='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}" ${a}/>`;
+const l=(d,s=O,w=1.6,a='')=>p(d,'none',`stroke="${s}" stroke-width="${w}" ${a}`);
+const A=(n,s,o='50% 50%',d=Math.random()*3)=>`<g class="cf cf-${n}" style="transform-origin:${o};animation-delay:-${d.toFixed(2)}s">${s}</g>`;
+const face=(y,d=8,shut)=>(shut?l(`M${-d-3} ${y}q3 3 6 0M${d-3} ${y}q3 3 6 0`):A('blink',c(-d,y,2.4,'#3d2b33')+c(d,y,2.4,'#3d2b33')))
+ +e(-d-4,y+5,3.5,2,'#ff9db0','stroke="none"')+e(d+4,y+5,3.5,2,'#ff9db0','stroke="none"')+l(`M-3 ${y+4}q1.5 3 3 0q1.5 3 3 0`);
+const petals=(n,f,rx,ry,dist)=>[...Array(n)].map((_,i)=>e(0,-dist,rx,ry,f,`transform="rotate(${i*360/n})"`)).join('');
+const star=(f='#ffe08a')=>A('twinkle',p('M0-14L4-4L15-3L6 4L9 15L0 9L-9 15L-6 4L-15-3L-4-4Z',f));
+const leaf=(f='#8fbc7a')=>A('sway',p('M0 0Q14-16 28 0Q14 14 0 0Z',f)+l('M0 0H22'),'0% 50%');
+const S={
+heart:(f='#ff8fb0')=>A('squish',p('M0 17C-30-2-18-26 0-11C18-26 30-2 0 17Z',f)+e(-9,-8,4,3,'#fff','stroke="none"')),
+cane:(f='#e8435a')=>A('swing',l('M8 28V-12C8-32-18-32-18-12',O,12)+l('M8 28V-12C8-32-18-32-18-12','#fff',9.5)+l('M8 28V-12C8-32-18-32-18-12',f,9.5,'style="stroke-dasharray:6 7;stroke-linecap:butt"')),
+candy:(f='#ff9fc0')=>A('wiggle',p('M-12 0L-28-11V11ZM12 0L28-11V11Z',f)+c(0,0,14,f)+A('spin',l('M0 0q7-3 4-8q-9-4-13 5q-1 12 12 11','#fff',3))),
+crown:()=>A('rock',p('M-24 14L-28-14L-12-2L0-22L12-2L28-14L24 14Z','#ffd66b')+r(-25,12,50,9,'#e8b23e')+[-28,0,28].map((x,i)=>c(x,i==1?-23:-15,4,'#fff6e8')).join('')+A('glow',e(0,3,5,7,'#e8607a')+c(-13,17,3,'#8ad0e8')+c(13,17,3,'#8ad0e8'))),
+gem:(f='#c8a2f0')=>A('glow',p('M-14-6L-7-15H7L14-6L0 17Z',f)+l('M-14-6H14M-7-15L-4-6L0 17L4-6L7-15','#fff',1)),
+scroll:(f='#e8bc55')=>A('sway',l('M-28 10C-28-18 8-18 4 2C2 14-14 8-7 0M-8-8C4-30 34-16 26 2C21 12 10 4 18-2',f,4)+c(0,12,4,'#fff6e8')),
+butterfly:(f='#ff9fcb')=>A('buzz',[1,-1].map(m=>`<g transform="scale(${m} 1)">${A('flap',p('M2-2C10-30 36-24 28-4Q24 4 2 2Z',f)+p('M2 2C30 2 28 28 12 24Q3 18 2 2Z','#ffc4e0')+c(18,-12,4,'#fff')+c(14,13,3,'#fff'),'0% 50%',0)}</g>`).join('')+e(0,0,3,14,'#9a5578')+l('M0-12L-7-23M0-12L7-23')),
+wing:()=>[1,-1].map(m=>`<g transform="scale(${m} 1)">${A('wave',p('M4 6C8-28 34-30 46-24Q36-18 42-12Q31-10 36-2Q25-1 28 7Q16 6 14 14Z','#fffaf0')+l('M10 2Q18-16 38-21M13 7Q20-4 32-9','#e8cf90'),'0% 100%',0)}</g>`).join('')+A('squish',c(0,6,7,'#ffd1dc')),
+halo:()=>A('bob',e(0,0,26,8,'none','style="stroke:#ffd66b;stroke-width:6"')+g(-24,-8,.4,S.spark())+g(25,6,.5,S.spark())),
+planet:(f='#a98ae8')=>A('rock',c(0,0,15,f)+l('M-11-6Q0-1 12-7','#d5c4ff',3)+e(0,2,27,7,'none','style="stroke:#ffd98a;stroke-width:3" transform="rotate(-18)"')),
+earB:()=>[-34,34].map(x=>A('twitch',e(x,-8,12,32,'#fffaf4')+e(x,-8,5,23,'#ffb8c6'),'50% 100%')).join(''),
+earC:()=>[1,-1].map(m=>`<g transform="scale(${m} 1)">${A('twitch',p('M18 10L48-24L56 24Z','#fff0e0')+p('M28 8L45-12L49 15Z','#ffb0c0'),'50% 100%')}</g>`).join(''),
+earT:()=>[-44,44].map(x=>A('wiggle',c(x,8,20,'#b97f55')+c(x,8,10,'#f0c9a0'))).join(''),
+star,leaf,
+spark:(f='#fff3b0')=>A('twinkle',p('M0-10Q1-1 10 0Q1 1 0 10Q-1 1-10 0Q-1-1 0-10Z',f,'stroke="none"')),
+flower:(f='#fff',m='#ffd35c')=>A('spin',petals(6,f,5,8,8))+c(0,0,5,m),
+sakura:()=>A('spin',petals(5,'#ffbfd0',7,9,8)+c(0,0,3.5,'#f0809c')),
+bow:(f='#ff9fb5')=>A('flap',p('M0 0C-12-18-34-14-28 0C-34 14-12 14 0 0Z',f),'100% 50%')+A('flap',p('M0 0C12-18 34-14 28 0C34 14 12 14 0 0Z',f),'0% 50%')+A('sway',p('M-2 3L-16 28L-8 25L-4 31L2 4L8 31L11 24L18 27L3 3Z',f),'50% 0%')+c(0,0,6,f),
+berry:()=>A('sway',p('M0 22C-30 2-20-22 0-12C20-22 30 2 0 22Z','#f4687a')+[[-9,-3],[8,-4],[0,5],[-4,13],[8,8]].map(q=>e(...q,1.3,2,'#ffe9a8','stroke="none"')).join('')+p('M0-10L-15-17L-4-17L0-26L4-17L15-17Z','#7cb66a'),'50% 0%'),
+bee:()=>A('buzz',A('wing',e(-3,-11,6,10,'#e8f6ff'),'50% 100%',0)+A('wing',e(7,-10,5,9,'#e8f6ff'),'50% 100%',.1)+e(0,0,13,10,'#ffd35c')+l('M-2-9V9M5-9V9','#4a3540',3)+c(-8,-2,1.8,'#3d2b33')),
+cat:(f='#fff3e4')=>A('wag',l('M20 8Q40 6 34-14',O,10)+l('M20 8Q40 6 34-14',f,7),'0% 100%')+A('breathe',e(4,8,25,16,f),'50% 100%')+p('M-26-8L-24-26L-12-17Z',f)+p('M2-17L12-25L12-6Z',f)+e(-8,-4,20,16,f)+`<g transform="translate(-8,-5)">${face(0,7,f!='#3b2d52')}</g>`+(f=='#3b2d52'?A('blink',c(-15,-5,4,'#ffd35c')+c(-1,-5,4,'#ffd35c')):''),
+dog:()=>A('wag',e(30,0,7,13,'#f2ad60'),'20% 100%')+A('breathe',e(8,8,28,17,'#f2ad60'),'50% 100%')+A('twitch',p('M-30-10L-28-30L-14-20Z','#e8964a'),'50% 100%')+A('twitch',p('M0-20L13-29L13-7Z','#e8964a'),'50% 100%')+e(-8,-4,23,19,'#f2ad60')+e(-8,5,17,10,'#fff4e2','stroke="none"')+`<g transform="translate(-8,-5)">${face(0,8,1)}</g>`+A('rise','<text x="14" y="-24" font-size="13" fill="#b06a80" stroke="none">z</text>'),
+bear:()=>A('breathe',e(0,20,24,20,'#b97f55')+e(0,23,13,12,'#e8c39b'),'50% 100%')+A('nod',c(-17,-23,8,'#b97f55')+c(17,-23,8,'#b97f55')+c(0,-8,22,'#b97f55')+e(0,0,10,8,'#f0d3ae')+face(-10,9)+c(0,-3,2.6,'#4a3030'),'50% 100%')+A('wave',e(-23,16,7,12,'#b97f55'),'50% 0%')+p('M-18 10Q0 20 18 10L17 17Q0 27-17 17Z','#e8743c'),
+bunny:()=>A('twitch',e(-9,-32,6,18,'#fffaf4')+e(-9,-32,2.5,12,'#ffb8c6'),'50% 100%')+A('twitch',e(9,-32,6,18,'#fffaf4')+e(9,-32,2.5,12,'#ffb8c6'),'50% 100%')+e(0,18,18,18,'#fffaf4')+c(0,-6,19,'#fffaf4')+face(-8)+A('bob',S.cupcake(),'50% 50%'),
+cupcake:()=>`<g transform="translate(0,20) scale(.7)">${p('M-14 0H14L10 18H-10Z','#8ec5d6')+p('M-18 1Q-18-12-7-11Q0-25 7-11Q18-12 18 1Z','#ffb3c6')+A('wiggle',c(0,-18,5,'#e8485f'))}</g>`,
+frog:()=>A('breathe',e(0,12,23,17,'#9fcf72')+e(0,17,13,10,'#e6f2b8'),'50% 100%')+c(-12,-11,9,'#9fcf72')+c(12,-11,9,'#9fcf72')+e(0,-1,22,15,'#9fcf72')+face(-9,12)+e(-17,26,10,5,'#8abf60')+e(17,26,10,5,'#8abf60'),
+shroom:()=>A('wiggle',r(-6,0,12,18,'#fff1dc')+p('M-20 3Q-18-22 0-20Q18-22 20 3Z','#e8695c')+c(-8,-8,3,'#fff')+c(7,-11,4,'#fff'),'50% 100%'),
+moon:()=>A('rock',p('M8-34A36 36 0 1 0 34 18A29 29 0 0 1 8-34Z','#ffd97a')+face(8,0,1).replace(/<ellipse[^>]*>/,''))+`<g transform="translate(18,-8) scale(.5)">${star()}</g>`,
+lantern:()=>A('swing',l('M0-30V-14')+e(0,0,13,15,'#ff8f8f')+e(0,0,6,15,'#ffb0a0')+r(-8,-17,16,5,'#a85058')+r(-8,13,16,5,'#a85058')+l('M0 18V30','#e8a040',3),'50% 0%'),
+crystal:()=>A('glow',p('M-16 20L-20-6L-11-18L-4 20Z','#b79cf0')+p('M-6 20V-20L3-32L11-18L9 20Z','#d5bcff')+p('M8 20L13-8L22-2L20 20Z','#a98ae0')),
+potion:()=>p('M-5-22H5V-8Q18 0 15 12Q11 22 0 22Q-11 22-15 12Q-18 0-5-8Z','#e6e2ff')+A('slosh',p('M-14 4Q-7-1 0 4T14 4Q15 21 0 21T-14 4Z','#c67be0'))+r(-7,-27,14,7,'#c29565')+A('rise',c(0,-34,3,'#e5b8ff')),
+acorn:()=>A('swing',e(0,5,11,14,'#d99a55')+p('M-15 2Q-15-15 0-14Q15-15 15 2Z','#8c5a38')+l('M0-14L4-22'),'50% 0%'),
+maple:(f='#e8743c')=>A('sway',p('M0-20L6-8L16-12L13 0L22 4L9 9L11 17L0 12L-11 17L-9 9L-22 4L-13 0L-16-12L-6-8Z',f)+l('M0-8V24')),
+cup:(f='#fff7ee')=>[-6,5].map(x=>A('rise',l(`M${x}-12q-6-7 0-13t0-13`,'#c9aeb8',2))).join('')+l('M15-3q13 1 0 14',O,3)+p('M-17-9H17Q16 17 0 17T-17-9Z',f)+e(0,-9,17,4,'#c98f65')+e(0,19,22,4,f),
+bread:()=>A('squish',p('M-30 8Q-28-8-14-8Q0-22 14-8Q28-8 30 8Q20 14 14 6Q0 16-14 6Q-20 14-30 8Z','#eab064')+l('M-13-7L-9 7M1-14V9M15-7L10 7','#b87535'),'50% 100%'),
+jam:()=>A('wiggle',r(-15,-12,30,32,'#e8576a',7)+r(-17,-21,34,11,'#ffc2cc')+r(-10,-3,20,14,'#fff3dc')+`<g transform="translate(0,4) scale(.25)">${S.berry()}</g>`,'50% 100%'),
+gameboy:()=>A('bob',r(-20,-30,40,60,'#d9c4f4',7)+r(-14,-24,28,24,'#b8e0d2')+A('hop',r(-4,-15,8,8,'#6a8f86',1))+p('M-12 9h5v-5h5v5h5v5h-5v5h-5v-5h-5z','#8d78bd')+A('glow',c(9,16,4,'#ff8fb0')+c(14,8,4,'#ffd35c'))),
+boba:()=>l('M3-20L12-40','#ff8fb0',5)+p('M-17-20H17L12 24H-12Z','#f6dcc0')+r(-20,-25,40,7,'#c8e6f5')+[[-7,16],[1,18],[8,15],[-3,9],[6,6]].map(q=>A('hop',c(...q,3.5,'#6b4637'))).join(''),
+phones:()=>A('rock',l('M-22 6C-26-34 26-34 22 6','#b79ce0',6)+[-22,22].map(x=>A('squish',e(x,10,10,15,'#ffb3d1'))).join(''))+A('rise','<text x="26" y="-12" font-size="18" fill="#a77bd0" stroke="none">♪</text>'),
+fish:(f='#ffb0c0')=>A('swim',A('wag',p('M14 0L30-12V12Z',f),'0% 50%')+e(0,0,20,13,f)+A('blink',c(-9,-3,2.6,'#3d2b33'))+l('M0-7q6 7 0 14')),
+turtle:()=>A('swim',[[-17,-12,-35],[-17,12,35],[17,-10,35],[17,12,-35]].map(([x,y,a])=>A('wave',e(x,y,12,5,'#a8d890',`transform="rotate(${-a} ${x} ${y})"`))).join('')+A('nod',c(-28,-1,10,'#a8d890')+c(-31,-4,2,'#3d2b33'))+e(0,0,23,17,'#5fa88a')+l('M-10-8H10L16 2L8 11H-8L-16 2Z','#d5f0c8')),
+shell:(f='#ffc4cf')=>A('squish',p('M0 16L-24-4Q-22-20-10-15Q0-28 10-15Q22-20 24-4Z',f)+l('M0 14L-15-11M0 14V-19M0 14L15-11')+c(0,15,6,'#fff6fa'),'50% 100%'),
+castle:()=>[-22,0,22].map((x,i)=>r(x-9,i==1?-24:-8,18,i==1?54:38,'#f3cfe6')+p(`M${x-12} ${i==1?-24:-8}L${x} ${i==1?-46:-28}L${x+12} ${i==1?-24:-8}Z`,'#b9a4e0')).join('')+r(-6,14,12,16,'#9a80b8',6)+A('wave',p('M0-46V-60L14-55L0-50','#ff9fb5'),'0% 50%'),
+dream:()=>A('swing',l('M0-40V-20')+c(0,0,20,'none','style="stroke:#e8c77a;stroke-width:3"')+l('M-17-10L17 10M-17 10L17-10M0-20V20','#f3e0b0',1)+[-12,0,12].map(x=>A('sway',l(`M${x} 18v10`)+e(x,37,5,11,'#cdb8ee'),'50% 0%')).join(''),'50% 0%')
+};
+/* theme: [line colour, trim colour, particle, particle colour, header items, pfp items]
+   header item: [sprite,x,y,scale,colour] on a 900x300 canvas */
+const row=(s)=>s.split(' ').map(q=>{const [n,x,y,z=1,col]=q.split(',');return [n,+x,+y,+z,col&&'#'+col]});
+const P=s=>s.split(' ').map(q=>{const [n,col]=q.split(':');return [n,0,0,1,col&&'#'+col]});
+const T={
+'h-candy':['#e8546a','#ffe9ee','candy','#ff9fc0',P('cane candy:8fd8c0 heart cane:3fae7a candy:ffd35c flower bow:e8435a cupcake')],
+'h-filigree':['#d9a63c','#f3d9ee','spark','#ffe6a0',P('scroll gem crown gem:ff8fb0 flower:fff0c8 star scroll gem:8ad0e8')],
+'h-coquette':['#f08cab','#fff0f4','heart','#ffb3c6',P('bow heart bow:fff0f4 flower:ffd1dc berry shell gem:fff0f4')],
+'h-butterfly-arch':['#f27fb5','#ffe3f1','sakura','#ffbfda',P('butterfly sakura butterfly:ff7fb8 flower:ffd1e8 leaf heart')],
+'h-angel-wings':['#e6c36a','#fffaf0','spark','#ffe08a',P('wing halo heart:fff0f4 star flower gem:fff3c0')],
+'p-bunny':['#f49ab5','#ffe8ef','flower','#fff',P('flower bunny heart cupcake bow'),'bunny flower bow earB'],
+'p-cat':['#e56994','#ffe0ec','heart','#ff9fc0',P('fish heart candy flower'),'cat:fff3e4 fish heart earC'],
+'p-heart':['#f4588a','#ffd6e4','heart','#ff8fb0',P('heart heart:ffb3c6 gem:ff8fb0 flower'),'heart heart heart:ffb3c6 heart'],
+'p-ribbon':['#ee8fb0','#fff0f5','heart','#ffc2d4',P('bow heart flower:ffd1dc gem:fff0f4'),'bow bow heart bow'],
+'p-angel':['#e6c36a','#fffaf0','spark','#ffe08a',P('star flower heart:fff0f4 spark'),'wing star heart:fff0f4 halo'],
+'p-crown':['#d9a63c','#f3d9ee','spark','#ffe6a0',P('gem star gem:ff8fb0 gem:8ad0e8'),'scroll gem gem:ff8fb0 crown'],
+'p-butterfly':['#f27fb5','#ffe3f1','sakura','#ffbfda',P('sakura butterfly flower:ffd1e8 leaf'),'butterfly butterfly sakura butterfly'],
+'p-bear':['#b97f55','#f8e2c4','heart','#f0a878',P('acorn maple bread cup'),'bear cup acorn earT'],
+'p-strawberry':['#ee6f82','#ffe8e8','flower','#fff',P('berry flower leaf bee'),'jam berry flower berry'],
+'p-heartbeat':['#f0457a','#ffcfe0','heart','#ff6f9c',P('heart heart:ff5c8a spark candy'),'heart heart heart heart:ff5c8a'],
+'p-galaxy':['#a78bfa','#d9ccff','spark','#fff0b0',P('planet star planet:ff9fc0 gem'),'moon planet star planet'],
+'p-candy':['#f06f98','#fff0f6','candy','#ffd35c',P('candy cane candy:8fd8c0 cupcake'),'cupcake cane candy cane:3fae7a'],
+'p-orbit':['#c49bf0','#d9ccff','star','#ffe08a',P('star planet spark moon'),'planet star:ff9fc0 star moon'],
+'p-floatcat':['#8fbbe8','#e6f4ff','bubble','#fff',P('cat fish candy star'),'cat fish star cat:e9c9a0'],
+'p-halo':['#cdb4f0','#f4ecff','spark','#fff0b0',P('star flower:e6d6ff gem spark'),'moon star flower halo'],
+strawberry:['#e98ca0','#fff4ec','flower','#fff',row('berry,45,45,1.5 leaf,62,28,1.5 flower,100,28 bow,450,30,1.2 bee,230,45 bee,690,70 berry,850,50,1.7 flower,800,25,1.3 berry,860,250,1.4 flower,815,272,1.3 bow,35,165,.8 bow,868,155,.8 berry,330,274 flower,370,278 bee,560,255 berry,50,265 leaf,700,278,1.4 berry,690,272'),'berry bow flower'],
+catcafe:['#a98ac4','#efe5fa','spark','#ffd978',row('cat,150,48,1.2 cat,730,48,1.2,e9c9a0 cup,450,45 flower,40,35,1,b79ce0 bread,70,265,1.2 cupcake,170,245,1.4 cup,780,262,1.2 bread,665,272 flower,862,250,1.4,b79ce0 star,300,30,.6 star,600,30,.6 leaf,840,35,1.3'),'cat flower bow:c3a6e8'],
+gamer:['#b49be6','#e4f3ff','star','#ffe08a',row('gameboy,60,65,1.2 boba,175,45 phones,830,70,1.3 gameboy,720,40,.7 star,300,35 star,600,30,.8 boba,850,245,1.1 gameboy,60,250,.8 phones,690,265 spark,450,28,1.5 star,330,272 cat,540,270,.8,f4d9ff'),'gameboy star phones'],
+frog:['#7fa968','#e6f1d4','leaf','#9bc884',row('leaf,20,20,2 leaf,90,15,1.5 leaf,170,25 leaf,720,18,1.6 leaf,810,25,2 frog,330,42 frog,570,42,.9 frog,75,248,1.3 shroom,150,265 shroom,185,272,.7 frog,820,250 shroom,750,268,1.2 flower,640,275 flower,260,278,.8,ffe08a bee,460,45'),'frog shroom leaf'],
+celestial:['#e8c77a','#c9c6f5','spark','#fff0b0',row('moon,95,70,1.3 dream,800,60,1.2 star,210,40 star,300,60,.6 star,450,28 star,610,55,.7 star,700,35,.5 bunny,70,245,.9 bear,835,248 star,330,272,.6 spark,560,265,1.5 spark,180,265'),'moon star spark'],
+sakura:['#f09bb2','#ffe3ea','sakura','#ffbfd0',row('sakura,30,30,2 sakura,75,22,1.4 sakura,110,45 sakura,780,25,1.2 sakura,830,40,2 sakura,875,85,1.3 lantern,190,40 lantern,710,48 dog,740,255,1.3 cup,640,268 sakura,860,270,1.8 sakura,40,270,1.5 sakura,300,278 bow,450,25'),'dog sakura sakura'],
+witchy:['#b79cf0','#d8c4fa','spark','#ffe6a0',row('moon,300,45,.7 crystal,55,245,1.6 crystal,120,265 potion,190,255,1.1 cat,780,250,1.3,3b2d52 potion,690,262 crystal,862,255 star,70,45 star,830,50 star,590,32,.6 dream,150,50,.7 lantern,740,45'),'moon crystal potion'],
+autumn:['#c98a52','#fbe3bd','maple','#e8913c',row('maple,30,30,1.6 maple,80,22,1,d9533c bear,90,245,1.3 cup,180,265 bear,805,245,1.3 cup,715,262 acorn,230,40 acorn,660,35 maple,865,35,1.8,eaa83a maple,800,22,1,b8603a acorn,330,272 maple,560,278,1,d9533c'),'bear maple acorn'],
+ocean:['#6fbac6','#c8eef0','bubble','#fff',row('fish,130,55 fish,730,45,.9,ffd98a turtle,300,48 turtle,800,160,.8 castle,825,245 shell,60,262,1.4 shell,150,275,.9,cdb8ee star,230,272,.9,ff9d8a shell,690,272,1,fff0c8 fish,45,140,.7,b9a4e0 turtle,430,270,.7 leaf,20,285,2,6fbf9a'),'shell turtle fish'],
+bakery:['#e9b36a','#fff0c9','flower','#fff',row('bow,90,35,1.4 bow,810,35,1.4 bunny,130,235,1.2 bunny,770,235,1.2 cupcake,215,235,1.8 bread,300,270 jam,858,250,1.3 bread,665,268,1.1 cupcake,45,238,1.5 flower,350,30 flower,550,30 jam,560,265,.8'),'bunny bread cupcake']
+};
+const g=(x,y,z,s,cls='')=>`<g transform="translate(${x} ${y}) scale(${z})" ${cls}>${s}</g>`;
+const draw=(n,col)=>S[n](col||undefined);
+const wrap=(vb,s)=>`<svg class="cf-svg" viewBox="${vb}" aria-hidden="true" stroke="${O}" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">${s}</svg>`;
+const bit=(t,x,y,z,i)=>g(x,y,z,A(t[2]=='bubble'||i%2?'rise':'drift',t[2]=='bubble'?c(0,0,10,'#ffffff55','stroke="#fff"')+c(-3,-3,2,'#fff'):draw(t[2],t[3]),'50% 50%',i*.7));
+const HERO={strawberry:'berry bow berry jam',catcafe:'cat cat:e9c9a0 cup bread',gamer:'gameboy phones boba cat:f4d9ff',frog:'frog shroom frog frog',celestial:'moon dream bunny bear',sakura:'lantern sakura dog dog',witchy:'moon potion crystal cat:3b2d52',autumn:'maple acorn bear bear',ocean:'turtle fish shell castle',bakery:'bow bow bunny bunny'};
+Object.assign(HERO,{'h-candy':'cane cane:3fae7a candy cane','h-filigree':'scroll scroll crown crown','h-coquette':'bow bow heart bunny','h-butterfly-arch':'butterfly butterfly butterfly butterfly','h-angel-wings':'wing wing halo heart'});
+function header(t,W,H,name){
+ const u=Math.max(.5,Math.min(1,W/620,H/260)),pool=[...new Map(t[4].map(q=>[q[0]+q[4],q])).values()];
+ const at=(i,x,y,z)=>{const q=pool[i%pool.length];return g(x,y,z*u,draw(q[0],q[4]))};
+ let s='';
+ const n=Math.max(3,Math.round(W/(150*u))),w=W/n;
+ for(let i=0;i<n;i++){
+  s+=l(`M${i*w} 4q${w/2} ${30*u} ${w} 0`,t[0],1.5,'opacity=".7"');
+  if(i)s+=g(i*w,14*u,.38*u,A('swing',l('M0-14V14',t[0])+g(0,24,1,draw(i%2?'spark':'star')),'50% 0%'));
+ }
+ for(let x=105*u,i=0;x<W-95*u;x+=80*u,i++)s+=at(i,x+(W%(80*u))/2,(i%2?18:23)*u,.48)+at(i+3,x+20*u,H-(i%2?17:23)*u,.55);
+ for(let y=115*u,i=0;y<H-100*u;y+=82*u,i++)s+=at(i+2,15*u,y,.45)+at(i+5,W-15*u,y+30*u,.45);
+ const k=Math.round((W+H)/90);
+ for(let i=0;i<k;i++){const m=8+(i*29)%30*u;s+=bit(t,i%2?m:W-m,(i*97)%H,(.35+(i%3)*.1)*u,i)}
+ HERO[name].split(' ').forEach((q,i)=>{
+  const [nm,col]=q.split(':'),X=v=>i%2?W-v*u:v*u,Y=v=>i>1?H-v*u:v*u;
+  s+=at(i+1,X(76),Y(22),.58)+at(i+4,X(20),Y(72),.55)+g(X(34),Y(34),(i>1?1.12:.98)*u,draw(nm,col&&'#'+col));
+ });
+ return wrap(`0 0 ${W} ${H}`,s);
+}
+const leafy=(t,i)=>draw(i%3?t[2]=='bubble'?'shell':t[2]:'flower',i%3?t[3]:t[1]);
+function pfp(t){
+ const [a,b,d,top]=t[5].split(' ').map(q=>q.split(':'));
+ const it=q=>draw(q[0],q[1]&&'#'+q[1]);
+ let s=c(100,100,70,'none',`style="stroke:${t[1]};stroke-width:9"`)+c(100,100,76,'none',`style="stroke:${t[1]};stroke-width:6;opacity:.45"`);
+ for(let i=0;i<24;i++){const q=i*Math.PI/12;s+=c(100+76*Math.cos(q),100+76*Math.sin(q),3,'#fff','stroke="none"')}
+ const pool=[...new Map(t[4].map(q=>[q[0]+q[4],q])).values()];
+ [-.15,.5,2.65,3.3].forEach((q,i)=>{const m=pool[i%pool.length];s+=g(100+81*Math.cos(q),100+81*Math.sin(q),.42,draw(m[0],m[4]))});
+ s+=g(100,172,.75,it(a))+g(36,50,.65,it(b))+g(166,52,.6,it(d));
+ for(let i=0;i<6;i++){const q=i*1.05+1;s+=bit(t,100+95*Math.cos(q),100+95*Math.sin(q),.35,i)}
+ if(top)s+=g(100,top[0].startsWith('ear')?30:20,top[0].startsWith('ear')?1:.75,it(top));
+ return wrap('-10 -10 220 220',s);
+}
+const k=(n,t,css)=>`.cf-${n}{animation:cf-${n} ${t}s ease-in-out infinite}@keyframes cf-${n}{${css}}`;
+const sw=(n,t,a,b)=>k(n,t,`0%,100%{transform:${a}}50%{transform:${b}}`);
+document.head.insertAdjacentHTML('beforeend',`<style>
+.cute-header,.cute-pfp{position:relative}
+.cute-header{width:100%;aspect-ratio:3/1}.cute-pfp{width:200px;aspect-ratio:1}
+.cute-header>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cute-pfp>img{position:absolute;left:20.5%;top:20.5%;width:59%;height:59%;border-radius:50%;object-fit:cover}
+.cf-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.cute-header>.cf-svg{overflow:hidden}.cf{transform-box:fill-box}
+${sw('breathe',3,'scale(1)','scale(1.06,1.09)')}${sw('wag',1.1,'rotate(-14deg)','rotate(18deg)')}${sw('wave',1.6,'rotate(-12deg)','rotate(16deg)')}
+${sw('sway',3,'rotate(-9deg)','rotate(9deg)')}${sw('swing',3.4,'rotate(-12deg)','rotate(12deg)')}${sw('rock',4,'rotate(-8deg)','rotate(8deg)')}
+${sw('nod',2.8,'rotate(-5deg)','rotate(5deg) translateY(2px)')}${sw('flap',1.4,'scaleX(1)','scaleX(.78)')}${sw('wing',.18,'rotate(-25deg)','rotate(25deg)')}
+${sw('bob',2.6,'translateY(0)','translateY(-5px)')}${sw('hop',1.3,'translateY(0)','translateY(-7px)')}${sw('buzz',2.2,'translate(-9px,3px)','translate(11px,-8px)')}
+${sw('swim',5,'translate(-14px,2px) rotate(-4deg)','translate(14px,-5px) rotate(4deg)')}${sw('squish',2.2,'scale(1)','scale(1.1,.88)')}
+${sw('wiggle',1.8,'rotate(-7deg)','rotate(7deg)')}${sw('twinkle',2,'scale(1) rotate(0)','scale(.6) rotate(25deg)')}${sw('glow',2,'scale(1);filter:brightness(1)','scale(1.05);filter:brightness(1.3)')}
+${sw('slosh',2,'skewY(-5deg)','skewY(5deg)')}
+${k('blink',3.6,'0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}')}
+${k('twitch',3,'0%,70%,90%,100%{transform:rotate(0)}76%{transform:rotate(-14deg)}83%{transform:rotate(10deg)}')}
+${k('spin',12,'to{transform:rotate(360deg)}')}.cf-spin{animation-timing-function:linear}
+${k('rise',4,'0%{transform:translateY(8px);opacity:0}30%{opacity:1}100%{transform:translateY(-30px);opacity:0}')}
+${k('drift',6,'0%{transform:translate(0,-20px) rotate(0);opacity:0}25%{opacity:1}100%{transform:translate(18px,38px) rotate(200deg);opacity:0}')}
+.cf-march{animation:cf-march 1.5s linear infinite}@keyframes cf-march{to{stroke-dashoffset:-20}}
+@media(prefers-reduced-motion:reduce){.cf,.cf-march{animation:none!important}}
+</style>`);
+function mount(el,name){
+ const head=el.classList.contains('cute-header'),t=T[name||el.dataset.frame];
+ if(!t)return;
+ el.dataset.frame=name||el.dataset.frame;
+ el.querySelector(':scope>.cf-svg')?.remove();
+ const W=el.clientWidth,H=el.clientHeight;
+ el.dataset.w=W;el.dataset.h=H;
+ if(!head)el.insertAdjacentHTML('beforeend',pfp(t));
+ else if(W&&H){el.style.boxShadow=`inset 0 0 ${Math.round(Math.min(W,H)*.14)}px ${Math.round(Math.min(W,H)*.025)}px ${t[1]}`;el.insertAdjacentHTML('beforeend',header(t,W,H,el.dataset.frame))}
+ if(head&&!el._ro){el._ro=new ResizeObserver(()=>{if(Math.abs(el.clientWidth-el.dataset.w)>8||Math.abs(el.clientHeight-el.dataset.h)>8)mount(el)});el._ro.observe(el)}
+}
+const init=()=>document.querySelectorAll('.cute-header,.cute-pfp').forEach(el=>mount(el));
+const Q='.cute-header,.cute-pfp';
+new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.nodeType!=1)return;if(n.matches(Q))mount(n);n.querySelectorAll(Q).forEach(el=>mount(el))}))).observe(document.documentElement,{childList:true,subtree:true});
+document.head.insertAdjacentHTML('beforeend','<style>#profile-card.ph-border-candy,#profile-card.ph-border-filigree,#profile-card.ph-border-coquette,#profile-card.ph-border-butterfly-arch,#profile-card.ph-border-angel-wings,#hc-preview-card.ph-border-candy,#hc-preview-card.ph-border-filigree,#hc-preview-card.ph-border-coquette,#hc-preview-card.ph-border-butterfly-arch,#hc-preview-card.ph-border-angel-wings,#profile-card[class*=ph-border-cf-],#hc-preview-card[class*=ph-border-cf-]{position:relative;padding:20px 22px 54px}#hc-preview-card[class*=ph-border-cf-]{padding:14px 16px 30px}.cute-header.cf-on-card{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;overflow:hidden;aspect-ratio:auto;pointer-events:none;z-index:10}.cute-pfp.cf-on-avatar{position:absolute;inset:-34.5%;width:169%;height:169%;pointer-events:none;z-index:10}'+'</style>');
+window.CuteFrames={mount,init,themes:Object.keys(T)};
+document.readyState=='loading'?document.addEventListener('DOMContentLoaded',init):init();
+})();
+</script>
 </head>
 <body class="bg-ink-950 text-zinc-100 min-h-[100dvh] flex flex-col overflow-x-hidden">
 
@@ -629,9 +854,9 @@
               <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
               <span>Personalize</span>
             </button>
-            <button id="btn-open-chat-customizer" title="Customize chat theme & nickname" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-ink-850 hover:bg-ink-800 border border-ink-700 text-zinc-200 hover:text-blush-200 text-xs font-medium transition-colors">
+            <button id="btn-open-chat-customizer" title="Customize shared chat theme & nickname" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-ink-850 hover:bg-ink-800 border border-ink-700 text-zinc-200 hover:text-blush-200 text-xs font-medium transition-colors">
               <i data-lucide="palette" class="w-3.5 h-3.5 text-blush-300"></i>
-              <span class="hidden sm:inline">Theme</span>
+              <span id="chat-theme-btn-label" class="hidden sm:inline">Theme</span>
             </button>
             <button id="btn-audio-call" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blush-300 hover:bg-blush-200 text-ink-950 text-xs font-semibold transition-all shadow-sm">
               <i data-lucide="phone" class="w-3.5 h-3.5"></i>
@@ -696,6 +921,7 @@
             <div class="flex items-center gap-1.5">
               <button data-tray="emoji" class="tray-tab-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-colors">Emojis</button>
               <button data-tray="sticker" class="tray-tab-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-colors">Stickers</button>
+              <button data-tray="chibi" class="tray-tab-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-colors">Chibi Emotes</button>
               <button data-tray="sample-photo" class="tray-tab-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-colors">Quick Photos</button>
             </div>
             <button id="btn-close-tray" class="p-1 text-zinc-400 hover:text-white">
@@ -1192,7 +1418,7 @@
       <!-- Cute Profile Picture Frame Options -->
       <div class="space-y-2">
         <label class="block text-[11px] font-medium text-zinc-300">Cute Profile Picture Frame</label>
-        <div id="hc-frame-options" class="grid grid-cols-4 gap-2">
+        <div id="hc-frame-options" class="grid grid-cols-3 gap-2">
           <!-- Rendered by JS -->
         </div>
       </div>
@@ -1294,15 +1520,21 @@
       </div>
 
       <div class="space-y-2">
-        <label class="block text-[11px] font-medium text-zinc-300">Cute Chat Theme</label>
-        <div id="cc-theme-options" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <label class="block text-[11px] font-medium text-zinc-300">Cute Chat Theme</label>
+          <span id="cc-shared-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-blush-300/15 border border-blush-300/30 text-blush-200">Shared · Both can view &amp; edit</span>
+        </div>
+        <div id="cc-theme-options" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-56 overflow-y-auto pr-1">
           <!-- Rendered by JS -->
         </div>
       </div>
 
-      <div class="flex items-center justify-end gap-2 pt-1">
-        <button id="btn-cancel-chat-customizer" type="button" class="px-4 py-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-ink-700 text-xs text-zinc-300">Cancel</button>
-        <button id="btn-save-chat-customizer" type="button" class="px-4 py-2 rounded-xl bg-blush-300 hover:bg-blush-200 text-ink-950 text-xs font-semibold transition-colors">Apply Theme</button>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="btn-cc-remove-theme" type="button" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/35 text-xs text-rose-200 transition-colors">Remove Theme</button>
+        <div class="flex items-center gap-2">
+          <button id="btn-cancel-chat-customizer" type="button" class="px-4 py-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-ink-700 text-xs text-zinc-300">Cancel</button>
+          <button id="btn-save-chat-customizer" type="button" class="px-4 py-2 rounded-xl bg-blush-300 hover:bg-blush-200 text-ink-950 text-xs font-semibold transition-colors">Apply Theme</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1351,6 +1583,46 @@
           <button id="btn-chibi-reset" class="px-3 py-1.5 rounded-xl bg-ink-950 border border-ink-700 text-[11px] text-zinc-300 hover:border-blush-300/40">Reset</button>
         </div>
         <button id="btn-save-chibi" class="px-4 py-2 rounded-xl bg-blush-300 hover:bg-blush-200 text-ink-950 text-xs font-semibold">Save Chibi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DAILY CHIBI GACHA MODAL ==================== -->
+  <div id="chibi-gacha-modal" class="hidden fixed inset-0 z-50 bg-ink-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-lg max-h-[92vh] flex flex-col gap-3.5 bg-ink-900 border border-blush-300/35 rounded-3xl p-5 shadow-2xl overflow-y-auto">
+      <div class="flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-semibold text-white flex items-center gap-2">✨ Daily Limited Chibi Gacha</h3>
+          <p class="text-[11px] text-zinc-400">1 free pull per day · Duplicates level up your chibi!</p>
+        </div>
+        <button id="btn-close-gacha" type="button" aria-label="Close" class="p-1.5 rounded-lg bg-ink-850 text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5 text-[10px]">
+        <span class="px-2 py-0.5 rounded-full border border-zinc-500/50 bg-zinc-800/80 text-zinc-200">★ Normal</span>
+        <span class="px-2 py-0.5 rounded-full border border-sky-400/50 bg-sky-500/15 text-sky-300">★★ Rare</span>
+        <span class="px-2 py-0.5 rounded-full border border-violet-400/50 bg-violet-500/15 text-violet-300">★★★ Elite</span>
+        <span class="px-2 py-0.5 rounded-full border border-fuchsia-400/60 bg-fuchsia-500/15 text-fuchsia-300">★★★★ Epic</span>
+        <span class="px-2 py-0.5 rounded-full border border-amber-400/70 bg-amber-500/20 text-amber-300">★★★★★ Legendary</span>
+      </div>
+
+      <div id="gacha-stage" class="rounded-2xl bg-ink-950 border border-ink-800 p-4 flex flex-col items-center justify-center text-center min-h-[190px] space-y-2.5">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <span id="gacha-daily-status" class="text-[11px] text-zinc-400">1 pull available today</span>
+        <button id="btn-gacha-pull" type="button" class="px-4 py-2 rounded-xl bg-blush-300 hover:bg-blush-200 disabled:opacity-45 disabled:cursor-not-allowed text-ink-950 text-xs font-semibold transition-colors">✨ Pull Daily Gacha (1/1)</button>
+      </div>
+
+      <div class="pt-2 border-t border-ink-800 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-white">Your Limited Chibi Collection</span>
+          <span id="gacha-collection-count" class="text-[11px] text-blush-200">0 / 15</span>
+        </div>
+        <div id="gacha-collection-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2 max-h-56 overflow-y-auto pr-1">
+          <!-- Rendered by JS -->
+        </div>
       </div>
     </div>
   </div>
@@ -1627,6 +1899,8 @@
         selectedElements: ['Fire', 'Air'],
         notifFilter: 'all',
         notifications: [],
+        chatNavSeen: false,
+        chibiGacha: { lastPullDate: null, collection: {}, equippedId: null, totalPulls: 0 },
         myProfile: {
           id: 'me',
           name: 'You',
@@ -1695,6 +1969,7 @@
             parsed.anonInbox = parsed.anonInbox.filter((a) => !PLACEHOLDER_ITEM_IDS.has(a.id) && !PLACEHOLDER_IDS.has(a.senderId));
             if (!Array.isArray(parsed.sentAnonMessages)) parsed.sentAnonMessages = [];
             if (!Array.isArray(parsed.notifications)) parsed.notifications = [];
+        if (!parsed.chibiGacha) parsed.chibiGacha = { lastPullDate: null, collection: {}, equippedId: null, totalPulls: 0 };
             parsed.notifications = parsed.notifications.filter((n) => !PLACEHOLDER_ITEM_IDS.has(n.id) && !PLACEHOLDER_IDS.has(n.actorId));
             parsed.notes = parsed.notes.filter((n) => !PLACEHOLDER_ITEM_IDS.has(n.id) && !PLACEHOLDER_IDS.has(n.userId));
             parsed.posts = parsed.posts.filter((p) => !PLACEHOLDER_ITEM_IDS.has(p.id) && !PLACEHOLDER_IDS.has(p.authorId));
@@ -1739,6 +2014,7 @@
             if (!parsed.chatSubTab) parsed.chatSubTab = 'direct';
             if (!parsed.chatPrefs) parsed.chatPrefs = {};
             if (!Array.isArray(parsed.notifications)) parsed.notifications = [];
+        if (!parsed.chibiGacha) parsed.chibiGacha = { lastPullDate: null, collection: {}, equippedId: null, totalPulls: 0 };
             return parsed;
           }
         }
@@ -1885,8 +2161,9 @@
 
       const totalUnread = Object.values(state.unread || {}).reduce((a, b) => a + b, 0);
       const badge = document.getElementById('nav-unread-badge');
+      const showChatBadge = totalUnread > 0 && !state.chatNavSeen;
       badge.textContent = totalUnread;
-      badge.classList.toggle('hidden', totalUnread === 0);
+      badge.classList.toggle('hidden', !showChatBadge);
 
 
 
@@ -1898,9 +2175,42 @@
       return (nick && nick.trim()) ? nick.trim() : u.name;
     }
 
+    const SHARED_CHAT_THEME_KEY = 'whispr_shared_chat_themes_v1';
+    const VALID_CHAT_THEMES = [
+      'default', 'sakura', 'starry', 'matcha', 'lavender', 'strawberry',
+      'peach', 'cottoncandy', 'honeybee', 'ocean', 'butterflies', 'bunny', 'berry', 'snow'
+    ];
+    function getSharedThemePairKey(otherId) {
+      const me = (typeof sbUserId !== 'undefined' && sbUserId) ? sbUserId : (state.myProfile && state.myProfile.id) || 'me';
+      return [String(me), String(otherId || 'bot')].sort().join('__');
+    }
+    function readSharedChatTheme(otherId) {
+      try {
+        const all = JSON.parse(localStorage.getItem(SHARED_CHAT_THEME_KEY) || '{}');
+        return all[getSharedThemePairKey(otherId)] || all['pair_' + otherId] || null;
+      } catch { return null; }
+    }
+    function writeSharedChatTheme(otherId, theme, updatedByName) {
+      try {
+        const all = JSON.parse(localStorage.getItem(SHARED_CHAT_THEME_KEY) || '{}');
+        const rec = { theme: theme || 'default', updatedBy: updatedByName || 'You', updatedAt: Date.now() };
+        all[getSharedThemePairKey(otherId)] = rec;
+        all['pair_' + otherId] = rec;
+        localStorage.setItem(SHARED_CHAT_THEME_KEY, JSON.stringify(all));
+      } catch {}
+    }
+    function getChatThemeMeta(userId) {
+      const shared = readSharedChatTheme(userId);
+      const localPref = state.chatPrefs && state.chatPrefs[userId];
+      if (shared && (!localPref || (shared.updatedAt || 0) >= (localPref.updatedAt || 0))) {
+        return shared;
+      }
+      return localPref || { theme: 'default', updatedBy: '' };
+    }
     function getChatThemeKey(userId) {
-      const t = state.chatPrefs && state.chatPrefs[userId] && state.chatPrefs[userId].theme;
-      return ['default', 'sakura', 'starry', 'matcha', 'lavender', 'strawberry'].includes(t) ? t : 'default';
+      const meta = getChatThemeMeta(userId);
+      const t = meta && meta.theme;
+      return VALID_CHAT_THEMES.includes(t) ? t : 'default';
     }
 
     function renderChatSidebar() {
@@ -2057,6 +2367,7 @@
           if (last) {
             if (last.type === 'photo') preview = '📷 Photo';
             else if (last.type === 'sticker') preview = '🎀 Sticker';
+            else if (last.type === 'chibi_emote') preview = `🧸 Chibi (${last.poseLabel || 'Emote'})`;
             else if (last.type === 'call') preview = `📞 ${last.text}`;
             else preview = last.text;
           }
@@ -2123,11 +2434,19 @@
 
     const CHAT_THEME_OPTIONS = [
       { id: 'default', label: 'Classic Ink', swatch: 'bg-ink-950 border-ink-700', bubbleMe: 'bg-blush-300 text-ink-950', bubbleThem: 'bg-ink-800 text-zinc-100 border border-ink-700/80' },
-      { id: 'sakura', label: 'Sakura Blush', swatch: 'bg-gradient-to-br from-pink-950 to-pink-400/40', bubbleMe: 'bg-pink-300 text-ink-950', bubbleThem: 'bg-ink-900/90 text-pink-50 border border-pink-300/30' },
-      { id: 'starry', label: 'Starry Night', swatch: 'bg-gradient-to-br from-indigo-950 to-purple-500/40', bubbleMe: 'bg-violet-300 text-ink-950', bubbleThem: 'bg-indigo-950/90 text-indigo-50 border border-violet-300/30' },
-      { id: 'matcha', label: 'Matcha Cream', swatch: 'bg-gradient-to-br from-emerald-950 to-emerald-400/30', bubbleMe: 'bg-emerald-200 text-ink-950', bubbleThem: 'bg-zinc-900/90 text-emerald-50 border border-emerald-300/25' },
-      { id: 'lavender', label: 'Lavender Haze', swatch: 'bg-gradient-to-br from-purple-950 to-fuchsia-400/35', bubbleMe: 'bg-fuchsia-200 text-ink-950', bubbleThem: 'bg-purple-950/85 text-purple-50 border border-fuchsia-300/30' },
-      { id: 'strawberry', label: 'Strawberry Milk', swatch: 'bg-gradient-to-br from-rose-950 to-rose-400/45', bubbleMe: 'bg-rose-300 text-ink-950', bubbleThem: 'bg-rose-950/85 text-rose-50 border border-rose-300/30' },
+      { id: 'sakura', label: '🌸 Sakura Blush', swatch: 'bg-gradient-to-br from-pink-950 to-pink-400/40', bubbleMe: 'bg-pink-300 text-ink-950', bubbleThem: 'bg-ink-900/90 text-pink-50 border border-pink-300/30' },
+      { id: 'starry', label: '🌙 Starry Night', swatch: 'bg-gradient-to-br from-indigo-950 to-purple-500/40', bubbleMe: 'bg-violet-300 text-ink-950', bubbleThem: 'bg-indigo-950/90 text-indigo-50 border border-violet-300/30' },
+      { id: 'matcha', label: '🍵 Matcha Cream', swatch: 'bg-gradient-to-br from-emerald-950 to-emerald-400/30', bubbleMe: 'bg-emerald-200 text-ink-950', bubbleThem: 'bg-zinc-900/90 text-emerald-50 border border-emerald-300/25' },
+      { id: 'lavender', label: '💜 Lavender Haze', swatch: 'bg-gradient-to-br from-purple-950 to-fuchsia-400/35', bubbleMe: 'bg-fuchsia-200 text-ink-950', bubbleThem: 'bg-purple-950/85 text-purple-50 border border-fuchsia-300/30' },
+      { id: 'strawberry', label: '🍓 Strawberry Milk', swatch: 'bg-gradient-to-br from-rose-950 to-rose-400/45', bubbleMe: 'bg-rose-300 text-ink-950', bubbleThem: 'bg-rose-950/85 text-rose-50 border border-rose-300/30' },
+      { id: 'peach', label: '🍑 Peach Sorbet', swatch: 'bg-gradient-to-br from-orange-950 to-amber-400/40', bubbleMe: 'bg-orange-200 text-ink-950', bubbleThem: 'bg-orange-950/85 text-orange-50 border border-orange-300/30' },
+      { id: 'cottoncandy', label: '🍭 Cotton Candy', swatch: 'bg-gradient-to-br from-sky-900 to-pink-400/45', bubbleMe: 'bg-sky-200 text-ink-950', bubbleThem: 'bg-indigo-950/85 text-pink-50 border border-sky-300/30' },
+      { id: 'honeybee', label: '🍯 Honey Lemon', swatch: 'bg-gradient-to-br from-amber-950 to-yellow-400/35', bubbleMe: 'bg-amber-200 text-ink-950', bubbleThem: 'bg-amber-950/85 text-amber-50 border border-amber-300/30' },
+      { id: 'ocean', label: '🫧 Mermaid Lagoon', swatch: 'bg-gradient-to-br from-cyan-950 to-sky-400/40', bubbleMe: 'bg-cyan-200 text-ink-950', bubbleThem: 'bg-slate-900/90 text-cyan-50 border border-cyan-300/30' },
+      { id: 'butterflies', label: '🦋 Butterfly Garden', swatch: 'bg-gradient-to-br from-purple-950 to-violet-400/40', bubbleMe: 'bg-purple-200 text-ink-950', bubbleThem: 'bg-purple-950/85 text-purple-50 border border-purple-300/30' },
+      { id: 'bunny', label: '🐰 Bunny Cloud', swatch: 'bg-gradient-to-br from-rose-900/80 to-pink-200/40', bubbleMe: 'bg-pink-200 text-ink-950', bubbleThem: 'bg-zinc-900/90 text-rose-50 border border-pink-200/30' },
+      { id: 'berry', label: '🫐 Midnight Berry', swatch: 'bg-gradient-to-br from-violet-950 to-fuchsia-500/40', bubbleMe: 'bg-violet-300 text-ink-950', bubbleThem: 'bg-violet-950/90 text-violet-50 border border-fuchsia-300/30' },
+      { id: 'snow', label: '❄️ Snowy Cocoa', swatch: 'bg-gradient-to-br from-slate-900 to-sky-300/35', bubbleMe: 'bg-sky-100 text-ink-950', bubbleThem: 'bg-slate-900/90 text-sky-50 border border-sky-200/30' },
     ];
 
     function renderChatThemeBackdrop(themeKey) {
@@ -2158,6 +2477,30 @@
           { left: '22%', top: '25%', dur: '2.8s', delay: '0s' },
           { left: '72%', top: '55%', dur: '3.2s', delay: '-1.2s' },
         ].map((s) => `<span class="ph-star opacity-45" style="left:${s.left};top:${s.top};--dur:${s.dur};--delay:${s.delay};font-size:13px;color:#f5d0fe;">✧</span>`).join('');
+      }
+      if (themeKey === 'peach') {
+        return ['15%', '52%', '84%'].map((left, i) => `<span class="ph-star opacity-45" style="left:${left};top:${22 + i * 20}%;--dur:${2.6 + i * 0.4}s;--delay:${-i * 0.8}s;font-size:13px;color:#fed7aa;">✦</span>`).join('');
+      }
+      if (themeKey === 'cottoncandy') {
+        return ['10%', '60%'].map((left, i) => `<svg class="ph-cloud opacity-25" style="left:${left};top:${18 + i * 36}%;--dur:${9 + i * 2}s;width:64px;" viewBox="0 0 80 40" fill="none"><path d="M18 32H62C68 32 72 28 72 23C72 18 68 14 63 14C61 8 55 4 48 4C41 4 35 8 33 14C31 13 29 12 26 12C19 12 14 17 14 23C14 28 15 32 18 32Z" fill="#fbcfe8"/></svg>`).join('');
+      }
+      if (themeKey === 'honeybee') {
+        return ['18%', '46%', '78%'].map((left, i) => `<span class="ph-firefly opacity-60" style="left:${left};top:${25 + i * 18}%;width:6px;height:6px;background:#fde047;color:#fde047;--dur:${3.8 + i * 0.5}s;--delay:${-i}s;"></span>`).join('');
+      }
+      if (themeKey === 'ocean') {
+        return ['16%', '42%', '74%', '88%'].map((left, i) => `<span class="ph-bubble opacity-45" style="left:${left};width:${10 + i * 3}px;height:${10 + i * 3}px;--dur:${5.5 + i * 0.7}s;--delay:${-i * 1.1}s;"></span>`).join('');
+      }
+      if (themeKey === 'butterflies') {
+        return ['14%', '55%', '80%'].map((left, i) => `<span class="ph-flutter opacity-45" style="left:${left};top:${20 + i * 22}%;--dur:${4.5 + i * 0.6}s;--delay:${-i}s;font-size:15px;">🦋</span>`).join('');
+      }
+      if (themeKey === 'bunny') {
+        return ['20%', '54%', '82%'].map((left, i) => `<span class="ph-heart opacity-45" style="left:${left};--dur:${5.8 + i * 0.6}s;--delay:${-i * 1.2}s;font-size:12px;color:#fbcfe8;">♡</span>`).join('');
+      }
+      if (themeKey === 'berry') {
+        return ['15%', '48%', '76%'].map((left, i) => `<span class="ph-star opacity-50" style="left:${left};top:${18 + i * 24}%;--dur:${2.4 + i * 0.5}s;--delay:${-i * 0.7}s;font-size:12px;color:#e879f9;">✦</span>`).join('');
+      }
+      if (themeKey === 'snow') {
+        return ['12%', '34%', '58%', '82%'].map((left, i) => `<span class="ph-snow opacity-50" style="left:${left};font-size:${10 + (i % 2) * 3}px;--dur:${5.4 + i * 0.7}s;--delay:${-i * 0.9}s;">❄</span>`).join('');
       }
       return '';
     }
@@ -2345,6 +2688,19 @@
         const msgs = anonItem.messages || [];
         container.innerHTML = msgs.map((m) => {
           const isMe = m.sender === 'me';
+          if (m.type === 'chibi_emote') {
+            const cCfg = m.chibi || state.chibi || CHIBI_DEFAULT;
+            const animCls = (Date.now() - (m.createdAt || 0)) < 2500 ? 'msg-enter' : '';
+            return `
+              <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} ${animCls}">
+                <div class="p-2 rounded-2xl bg-ink-900/75 border border-blush-300/25 shadow-lg flex flex-col items-center gap-1">
+                  <div class="w-24 h-28">${renderChibiSvg(cCfg)}</div>
+                  <span class="text-[10px] font-semibold text-blush-200 px-2 py-0.5 rounded-full bg-blush-400/15">${escapeHtml(m.poseLabel || 'Chibi Emote')}</span>
+                </div>
+                <span class="text-[10px] text-zinc-500 mt-1 px-1">${isMe ? 'You' : (isRevealed ? escapeHtml(realUser.name) : escapeHtml(anonItem.fromAlias))} · ${formatRemaining(m.expiresAt || anonItem.expiresAt)}</span>
+              </div>
+            `;
+          }
           if (m.type === 'sticker') {
             const st = STICKERS.find((s) => s.id === m.stickerId) || STICKERS[0];
             const stickerInner = st.img
@@ -2414,8 +2770,13 @@
       document.getElementById('btn-audio-call').classList.toggle('hidden', !isFriendUser);
       document.getElementById('btn-open-chat-customizer').classList.toggle('hidden', isBot);
 
+      const themeInfo = getChatThemeMeta(user.id);
       const themeKey = getChatThemeKey(user.id);
       const themeMeta = CHAT_THEME_OPTIONS.find((t) => t.id === themeKey) || CHAT_THEME_OPTIONS[0];
+      const themeBtnLbl = document.getElementById('chat-theme-btn-label');
+      if (themeBtnLbl) {
+        themeBtnLbl.textContent = themeKey === 'default' ? 'Theme' : `${themeMeta.label} · Shared`;
+      }
       if (themeWrap) {
         themeWrap.className = `relative flex-1 flex flex-col min-h-0 overflow-hidden chat-theme-${themeKey}`;
       }
@@ -2554,6 +2915,25 @@
                 <span class="inline-flex items-center gap-1 text-[10px] opacity-75">
                   <i data-lucide="clock" class="w-2.5 h-2.5"></i> Disappears in 24h
                 </span>
+              </div>
+            `;
+          } else if (m.type === 'chibi_emote') {
+            const chCfg = m.chibi || CHIBI_DEFAULT;
+            const rMeta = chCfg.rarity && GACHA_RARITIES[chCfg.rarity];
+            const animCls = (Date.now() - (m.createdAt || 0)) < 2500 ? 'msg-enter' : '';
+            return `
+              <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} ${animCls}">
+                <div class="p-2 rounded-2xl bg-ink-900/75 border border-blush-300/30 shadow-md flex flex-col items-center gap-1">
+                  ${renderChibiSvg(chCfg, 'w-24 h-24')}
+                  <div class="flex items-center gap-1 text-[10px]">
+                    <span class="text-blush-200 font-medium">${escapeHtml(m.poseLabel || 'Emote')}</span>
+                    ${rMeta ? `<span class="px-1.5 py-0.2 rounded-full border ${rMeta.badgeCls} text-[9px] font-bold">${rMeta.starsText}</span>` : ''}
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 mt-1 px-1 text-[10px] text-zinc-500">
+                  ${statusHtml}
+                  <span>${ttlLabel}</span>
+                </div>
               </div>
             `;
           } else if (m.type === 'sticker') {
@@ -3022,6 +3402,7 @@
         });
         if (state.activeUserId !== uid || state.activeTab !== 'chat') {
           state.unread[uid] = (state.unread[uid] || 0) + 1;
+          if (state.activeTab !== 'chat') state.chatNavSeen = false;
         }
         saveState();
         renderAll();
@@ -3074,6 +3455,22 @@
                   </div>
                 </button>
               `).join('')}
+          </div>
+        `;
+      } else if (mode === 'chibi') {
+        const baseCfg = { ...CHIBI_DEFAULT, ...(state.myProfile.chibi || {}) };
+        content.innerHTML = `
+          <div class="flex items-center justify-between mb-2 px-0.5">
+            <span class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Send your Chibi as an Emote</span>
+            <button type="button" id="btn-tray-open-chibi" class="text-[10px] text-blush-300 hover:underline">Customize / Gacha</button>
+          </div>
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+            ${CHIBI_POSES.map(([poseId, poseLabel, poseEmoji]) => `
+              <button type="button" data-pick-chibi-emote="${poseId}" class="p-2 rounded-xl border border-ink-700/80 bg-ink-950/75 hover:border-blush-300 flex flex-col items-center gap-1 transition-all">
+                ${renderChibiSvg({ ...baseCfg, pose: poseId }, 'w-14 h-14')}
+                <span class="text-[10px] font-medium text-blush-200 truncate w-full text-center">${poseEmoji} ${poseLabel}</span>
+              </button>
+            `).join('')}
           </div>
         `;
       } else if (mode === 'sample-photo') {
@@ -3212,17 +3609,23 @@
       btn.addEventListener('click', () => {
         state.activeTab = btn.dataset.tab;
         if (state.activeTab === 'profile') state.viewingProfileId = 'me';
+        if (state.activeTab === 'notifications') {
+          (state.notifications || []).forEach((n) => (n.read = true));
+          if (typeof sb !== 'undefined' && sb && typeof sbUserId !== 'undefined' && sbUserId) {
+            sb.from('notifications').update({ read: true }).eq('recipient_id', sbUserId).eq('read', false).then(() => {});
+          }
+        }
+        if (state.activeTab === 'chat') {
+          state.chatNavSeen = true;
+          if (state.activeUserId) {
+            state.unread[state.activeUserId] = 0;
+            if (state.activeUserId !== 'bot' && typeof markThreadSeenInSupabase === 'function') {
+              markThreadSeenInSupabase(state.activeUserId);
+            }
+          }
+        }
         saveState();
         renderAll();
-        if (typeof isThreadActuallyVisible === 'function' && isThreadActuallyVisible(state.activeUserId)) {
-          state.unread[state.activeUserId] = 0;
-          if (typeof markThreadSeenInSupabase === 'function') {
-            markThreadSeenInSupabase(state.activeUserId);
-          }
-          saveState();
-          renderChatSidebar();
-          renderNavBadges();
-        }
       });
     });
 
@@ -3897,6 +4300,17 @@
 
     const AVATAR_FRAMES = [
       { id: 'none', label: 'Classic', icon: '○' },
+      { id: 'cf-strawberry', label: 'Strawberry Live', icon: '🍓' },
+      { id: 'cf-catcafe', label: 'Cat Cafe Live', icon: '🐱' },
+      { id: 'cf-gamer', label: 'Gamer Live', icon: '🎮' },
+      { id: 'cf-frog', label: 'Frog Live', icon: '🐸' },
+      { id: 'cf-celestial', label: 'Celestial Live', icon: '🌙' },
+      { id: 'cf-sakura', label: 'Shiba Live', icon: '🌸' },
+      { id: 'cf-witchy', label: 'Witchy Live', icon: '🔮' },
+      { id: 'cf-autumn', label: 'Autumn Live', icon: '🐻' },
+      { id: 'cf-ocean', label: 'Ocean Live', icon: '🐢' },
+      { id: 'cf-bakery', label: 'Bakery Live', icon: '🐰' },
+
       { id: 'sakura', label: 'Sakura', icon: '🌸' },
       { id: 'sparkle', label: 'Starlight', icon: '✨' },
       { id: 'bunny', label: 'Bunny', icon: '🐰' },
@@ -3999,7 +4413,9 @@
         : `<div class="${sizeClass} rounded-full ${profile.id === 'me' ? 'bg-blush-300 text-ink-950' : 'bg-ink-800 text-blush-200 border border-ink-700'} flex items-center justify-center font-semibold ${ringCls}">${escapeHtml(profile.initials || profile.name.charAt(0).toUpperCase())}</div>`;
 
       if (!useFrame || frameKey === 'none') return baseCircle;
+      if (frameKey.startsWith('cf-')) return `<div class="pfp-frame-wrap">${baseCircle}<div class="cute-pfp cf-on-avatar" data-frame="${escapeHtml(frameKey.slice(3))}"></div></div>`;
 
+      if (['bunny','cat','heart','ribbon','angel','crown','butterfly','bear','strawberry','heartbeat','galaxy','candy','orbit','floatcat','halo'].includes(frameKey)) return `<div class="pfp-frame-wrap">${baseCircle}<div class="cute-pfp cf-on-avatar" data-frame="p-${frameKey}"></div></div>`;
       const frameObj = AVATAR_FRAMES.find((f) => f.id === frameKey);
       if (frameObj && frameObj.img) {
         return `<div class="pfp-frame-wrap">${baseCircle}<img src="${frameObj.img}" alt="" class="pointer-events-none absolute -inset-[14%] w-[128%] h-[128%] max-w-none object-contain z-10" /></div>`;
@@ -4210,6 +4626,7 @@
       }
 
       card.innerHTML = `
+        ${renderHeaderFrameOverlayHtml(headerStyle.border || 'shimmer')}
         <div class="h-32 sm:h-40 w-full relative overflow-hidden">
           ${renderHeaderBannerHtml(headerStyle, p.headerUrl)}
           ${isMe ? `
@@ -4310,14 +4727,64 @@
             : ''
         }
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-3 border-t border-ink-800/80">
-          <!-- Animated Customizable Chibi Display -->
+          <!-- Animated Customizable Chibi Emote & Gacha Display -->
           <div class="sm:col-span-4 p-3.5 rounded-2xl bg-ink-950/70 border border-ink-800 flex flex-col items-center justify-between gap-2">
-            <div class="w-full flex items-center justify-between">
-              <span class="text-[10px] uppercase tracking-wider text-zinc-500 font-medium">Chibi</span>
-              ${isMe ? `<button id="btn-open-chibi" class="text-[10px] text-blush-300 hover:underline">Customize</button>` : ''}
-            </div>
-            <div class="py-1">${renderChibiSvg(p.chibi || { style: 'cat', color: '#F7B2C9', expr: 'happy', acc: 'sakura' })}</div>
-            <span class="text-[10px] text-zinc-400">${escapeHtml(p.mood || 'chilling ✨')}</span>
+            ${(() => {
+              const ch = p.chibi || CHIBI_DEFAULT;
+              const gItem = ch.gachaId ? LIMITED_CHIBIS.find((x) => x.id === ch.gachaId) : null;
+              const rMeta = gItem ? GACHA_RARITIES[gItem.rarity] : (ch.rarity ? GACHA_RARITIES[ch.rarity] : null);
+              const gachaState = state.chibiGacha || { lastPullDate: null, collection: {} };
+              const canPullToday = isMe && gachaState.lastPullDate !== getTodayKey();
+              const ownedEntries = isMe ? Object.entries(gachaState.collection || {}) : [];
+              const poseMeta = CHIBI_POSES.find((x) => x[0] === (ch.pose || 'stand')) || CHIBI_POSES[0];
+              return `
+                <div class="w-full flex items-center justify-between gap-1">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="text-[10px] uppercase tracking-wider text-zinc-500 font-medium">Chibi</span>
+                    ${rMeta ? `<span class="px-1.5 py-0.2 rounded-full border ${rMeta.badgeCls} text-[9px] font-bold" title="${rMeta.label}">${rMeta.starsText}</span>` : ''}
+                  </div>
+                  ${isMe ? `
+                    <div class="flex items-center gap-2 shrink-0">
+                      <button id="btn-open-gacha" class="relative text-[10px] px-2 py-0.5 rounded-full bg-blush-300/15 hover:bg-blush-300/25 border border-blush-300/35 text-blush-200 font-medium transition-colors">
+                        ✨ Gacha${canPullToday ? '<span class="ml-1 inline-block w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse"></span>' : ''}
+                      </button>
+                      <button id="btn-open-chibi" class="text-[10px] text-blush-300 hover:underline">Customize</button>
+                    </div>
+                  ` : ''}
+                </div>
+                <div class="py-1 flex flex-col items-center">
+                  ${renderChibiSvg(ch)}
+                  ${gItem ? `<span class="text-[10px] font-semibold text-blush-200 mt-0.5">${escapeHtml(gItem.name)}</span>` : ''}
+                  <span class="text-[10px] text-zinc-400">${poseMeta[2]} ${poseMeta[1]} · ${escapeHtml(p.mood || 'chilling ✨')}</span>
+                </div>
+                ${isMe ? `
+                  <div class="w-full flex items-center justify-center gap-1 flex-wrap">
+                    ${[['wave','👋'],['peace','✌️'],['heart','🫶'],['cheer','🙌'],['magic','✨'],['sleepy','💤']].map(([pid, em]) => `
+                      <button type="button" data-quick-chibi-pose="${pid}" title="Pose: ${pid}" class="px-1.5 py-0.5 rounded-lg text-[11px] border transition-colors ${(ch.pose || 'stand') === pid ? 'bg-blush-300 text-ink-950 border-blush-300' : 'bg-ink-900 border-ink-800 hover:border-blush-300/40'}">${em}</button>
+                    `).join('')}
+                  </div>
+                  ${ownedEntries.length > 0 ? `
+                    <div class="w-full pt-1.5 border-t border-ink-800/80">
+                      <div class="text-[9px] uppercase tracking-wider text-zinc-500 mb-1">Obtained (${ownedEntries.length}/${LIMITED_CHIBIS.length}) · Tap to display</div>
+                      <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                        ${ownedEntries.map(([gid, info]) => {
+                          const it = LIMITED_CHIBIS.find((x) => x.id === gid);
+                          if (!it) return '';
+                          const rm = GACHA_RARITIES[it.rarity];
+                          const equipped = ch.gachaId === gid;
+                          return `
+                            <button type="button" data-equip-gacha="${gid}" title="${escapeHtml(it.name)} (${rm.label} ${rm.starsText}) x${info.count}" class="shrink-0 p-1 rounded-xl border ${equipped ? 'border-blush-300 bg-blush-300/15' : 'border-ink-800 bg-ink-900 hover:border-blush-300/40'} flex flex-col items-center">
+                              ${renderChibiSvg({ ...it.cfg, idle: 'still' }, 'w-8 h-8')}
+                              <span class="text-[8px] font-bold ${rm.textCls}">${rm.starsText}${info.count > 1 ? ` ×${info.count}` : ''}</span>
+                            </button>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+                ` : ''}
+              `;
+            })()}
           </div>
 
           <!-- 4 Featured Photos (1:1 square) -->
@@ -4600,6 +5067,16 @@
     const HEADER_BORDER_OPTIONS = [
       { id: 'none', label: 'Classic' },
       { id: 'shimmer', label: 'Blush Shimmer' },
+      { id: 'cf-strawberry', label: '🍓 Strawberry Live' },
+      { id: 'cf-catcafe', label: '🐱 Cat Cafe Live' },
+      { id: 'cf-gamer', label: '🎮 Gamer Live' },
+      { id: 'cf-frog', label: '🐸 Frog Live' },
+      { id: 'cf-celestial', label: '🌙 Celestial Live' },
+      { id: 'cf-sakura', label: '🌸 Shiba Live' },
+      { id: 'cf-witchy', label: '🔮 Witchy Live' },
+      { id: 'cf-autumn', label: '🐻 Autumn Live' },
+      { id: 'cf-ocean', label: '🐢 Ocean Live' },
+      { id: 'cf-bakery', label: '🐰 Bakery Live' },
       { id: 'lace', label: 'Twinkle Lace' },
       { id: 'neon', label: 'Glow Pulse' },
       { id: 'rainbow', label: 'Prism Aura' },
@@ -4613,14 +5090,116 @@
       { id: 'heartbeat', label: 'Heartbeat' },
       { id: 'twinkle', label: 'Twinkle Corners' },
       { id: 'ribbon', label: 'Silk Shine' },
+      { id: 'filigree', label: '👑 Royal Filigree' },
+      { id: 'sakura-bough', label: '🌸 Sakura Bough' },
+      { id: 'celestial', label: '🌙 Celestial Astrolabe' },
+      { id: 'cyber-prism', label: '💎 Holo Prism HUD' },
+      { id: 'coquette', label: '🎀 Coquette Lace' },
+      { id: 'butterfly-arch', label: '🦋 Butterfly Arch' },
+      { id: 'crystal-heart', label: '💖 Crystal Heart' },
+      { id: 'angel-wings', label: '🪽 Seraph Wings' },
+      { id: 'strawberry-picnic', label: '🍓 Strawberry Picnic' },
+      { id: 'cat-cafe', label: '🐱 Cat Cafe' },
+      { id: 'pastel-gamer', label: '🎮 Pastel Gamer' },
+      { id: 'botanical-frog', label: '🐸 Botanical Frog' },
+      { id: 'dreamy-celestial', label: '🌙 Dreamy Celestial' },
     ];
+
+    function renderHeaderFrameOverlayHtml(borderKey) {
+      const k = borderKey || 'shimmer';
+      if (['candy','filigree','coquette','butterfly-arch','angel-wings'].includes(k)) return `<div class="cute-header cf-on-card" data-frame="h-${k}"></div>`;
+      if (k.startsWith('cf-')) return `<div class="cute-header cf-on-card" data-frame="${escapeHtml(k.slice(3))}"></div>`;
+      if (k === 'filigree') {
+        const corner = (pos) => `<svg class="w-14 h-14 ${pos} absolute pointer-events-none ph-gem-pulse" viewBox="0 0 64 64" fill="none"><path d="M4 36V10C4 6.7 6.7 4 10 4H36" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/><path d="M10 26C10 15 15 10 26 10" stroke="#F7B2C9" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="10" cy="10" r="3.5" fill="#fde68a"/><path d="M16 4L19 10L16 13L13 10Z" fill="#FDE8EF"/></svg>`;
+        return `<div class="absolute inset-0 pointer-events-none z-20 overflow-hidden rounded-[inherit]">${corner('top-0 left-0')}${corner('top-0 right-0 scale-x-[-1]')}${corner('bottom-0 left-0 scale-y-[-1]')}${corner('bottom-0 right-0 scale-[-1]')}<span class="absolute top-2 left-1/2 -translate-x-1/2 text-xs text-amber-200 ph-gem-pulse">♛</span></div>`;
+      }
+      if (k === 'sakura-bough') {
+        const fl = (cx, cy) => `<g class="ph-sway-gentle" style="transform-origin:${cx}px ${cy}px"><circle cx="${cx}" cy="${cy - 4}" r="3.2" fill="#F7B2C9"/><circle cx="${cx + 4}" cy="${cy - 1}" r="3.2" fill="#FDE8EF"/><circle cx="${cx + 2.5}" cy="${cy + 3.5}" r="3.2" fill="#F7B2C9"/><circle cx="${cx - 2.5}" cy="${cy + 3.5}" r="3.2" fill="#fbcfe8"/><circle cx="${cx - 4}" cy="${cy - 1}" r="3.2" fill="#FDE8EF"/><circle cx="${cx}" cy="${cy}" r="1.8" fill="#fde68a"/></g>`;
+        return `<div class="absolute inset-0 pointer-events-none z-20 overflow-hidden rounded-[inherit]"><svg class="w-28 h-24 absolute top-0 left-0" viewBox="0 0 110 90" fill="none"><path d="M0 18Q32 20 56 6Q72 18 92 14" stroke="#9d5c63" stroke-width="2.5" stroke-linecap="round"/><path d="M22 18Q30 34 42 42" stroke="#9d5c63" stroke-width="2" stroke-linecap="round"/>${fl(22,18)}${fl(56,8)}${fl(42,42)}${fl(84,15)}</svg><svg class="w-24 h-20 absolute bottom-0 right-0 scale-[-1]" viewBox="0 0 110 90" fill="none"><path d="M0 18Q32 20 56 6" stroke="#9d5c63" stroke-width="2.2" stroke-linecap="round"/>${fl(24,18)}${fl(54,8)}</svg></div>`;
+      }
+      if (k === 'celestial') {
+        return `<div class="absolute inset-0 pointer-events-none z-20 overflow-hidden rounded-[inherit]"><svg class="w-16 h-16 absolute -top-2 -left-2 ph-orb-spin opacity-85" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="24" stroke="#c4b5fd" stroke-width="1.2" stroke-dasharray="4 4"/><circle cx="32" cy="32" r="16" stroke="#fde68a" stroke-width="1"/><path d="M32 6L34 12L32 18L30 12Z" fill="#fde68a"/></svg><svg class="w-14 h-14 absolute -bottom-2 -right-2 ph-orb-spin opacity-80" style="animation-direction:reverse" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="22" stroke="#F7B2C9" stroke-width="1.2" stroke-dasharray="3 5"/><path d="M28 20A12 12 0 1 0 42 38A9 9 0 1 1 28 20Z" fill="#fde68a"/></svg><span class="ph-star" style="top:10px;right:16px;--dur:2.4s;color:#fde68a;font-size:13px;">✦</span><span class="ph-star" style="bottom:12px;left:16px;--dur:2.9s;color:#c4b5fd;font-size:12px;">✧</span></div>`;
+      }
+      if (k === 'cyber-prism') {
+        const br = (pos) => `<svg class="w-10 h-10 ${pos} absolute" viewBox="0 0 40 40" fill="none"><path d="M3 22V6L6 3H22" stroke="#67e8f9" stroke-width="2"/><path d="M8 15V8H15" stroke="#f472b6" stroke-width="1.4"/></svg>`;
+        return `<div class="absolute inset-0 pointer-events-none z-20 overflow-hidden rounded-[inherit]">${br('top-1 left-1')}${br('top-1 right-1 scale-x-[-1]')}${br('bottom-1 left-1 scale-y-[-1]')}${br('bottom-1 right-1 scale-[-1]')}<div class="ph-scan-line absolute left-0 right-0 h-8 bg-gradient-to-b from-transparent via-cyan-300/15 to-transparent"></div></div>`;
+      }
+      if (k === 'coquette') {
+        const bow = (pos) => `<svg class="w-10 h-10 ${pos} absolute ph-sway-gentle" viewBox="0 0 40 40" fill="none"><path d="M20 20C12 12 6 15 8 22C10 27 16 24 20 20Z" fill="#F7B2C9" stroke="#FDE8EF" stroke-width="1.2"/><path d="M20 20C28 12 34 15 32 22C30 27 24 24 20 20Z" fill="#F7B2C9" stroke="#FDE8EF" stroke-width="1.2"/><path d="M18 22L13 33M22 22L27 33" stroke="#fbcfe8" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="20" r="2.8" fill="#FDE8EF"/></svg>`;
+        return `<div class="absolute inset-0 pointer-events-none z-20 overflow-hidden rounded-[inherit]">${bow('top-0.5 left-0.5')}${bow('top-0.5 right-0.5')}<span class="ph-star" style="bottom:8px;left:12px;--dur:2.2s;color:#fbcfe8;font-size:11px;">♡</span><span class="ph-star" style="bottom:8px;right:12px;--dur:2.6s;color:#fbcfe8;font-size:11px;">♡</span></div>`;
+      }
+      if (k === 'butterfly-arch') {
+        return `<div class="absolute inset-0 pointer-events-none z-20 overflow-hidden rounded-[inherit]"><span class="absolute top-1.5 left-2 text-base ph-wing-flap">🦋</span><span class="absolute top-1.5 right-2 text-base ph-wing-flap" style="animation-delay:-.8s">🦋</span><span class="ph-star" style="bottom:10px;left:14px;--dur:2.4s;color:#d8b4fe;font-size:12px;">✦</span><span class="ph-star" style="bottom:10px;right:14px;--dur:2.8s;color:#fbcfe8;font-size:12px;">✧</span></div>`;
+      }
+      if (k === 'crystal-heart') {
+        const gem = (pos) => `<svg class="w-8 h-8 ${pos} absolute ph-gem-pulse" viewBox="0 0 32 32" fill="none"><path d="M16 27L6 16C3 12 5 6 11 6C13.8 6 15.4 7.6 16 9C16.6 7.6 18.2 6 21 6C27 6 29 12 26 16L16 27Z" fill="#f472b6" fill-opacity=".85" stroke="#FDE8EF" stroke-width="1.3"/><path d="M11 10L14 14L11 18" stroke="#fff" stroke-width="1.2" opacity=".7"/></svg>`;
+        return `<div class="absolute inset-0 pointer-events-none z-20 overflow-hidden rounded-[inherit]">${gem('top-1.5 left-1.5')}${gem('top-1.5 right-1.5')}${gem('bottom-1.5 left-1.5')}${gem('bottom-1.5 right-1.5')}</div>`;
+      }
+      if (k === 'angel-wings') {
+        const wing = (pos) => `<svg class="w-14 h-12 ${pos} absolute ph-wing-flap" viewBox="0 0 56 48" fill="none"><path d="M6 10C18 8 30 14 42 26C32 24 24 24 18 22C24 28 32 32 40 34C26 35 16 32 10 26C14 32 20 37 28 40C14 40 6 32 6 10Z" fill="#FEF3C7" fill-opacity=".85" stroke="#fde68a" stroke-width="1"/></svg>`;
+        return `<div class="absolute inset-0 pointer-events-none z-20 overflow-hidden rounded-[inherit]">${wing('top-1 left-1')}${wing('top-1 right-1 scale-x-[-1]')}<span class="absolute top-1.5 left-1/2 -translate-x-1/2 text-xs text-amber-200 ph-gem-pulse">😇</span></div>`;
+      }
+      if (k === 'strawberry-picnic') {
+        const bow = (cls) => `<svg class="w-11 h-11 ${cls} absolute ph-sway-gentle" viewBox="0 0 44 44" fill="none"><path d="M22 22C13 13 6 16 8 24C10 30 17 26 22 22Z" fill="#f9a8d4" stroke="#be185d" stroke-width="1.1"/><path d="M22 22C31 13 38 16 36 24C34 30 27 26 22 22Z" fill="#f9a8d4" stroke="#be185d" stroke-width="1.1"/><path d="M20 24L14 36M24 24L30 36" stroke="#f472b6" stroke-width="2.4" stroke-linecap="round"/><circle cx="22" cy="22" r="3.2" fill="#fce7f3" stroke="#be185d" stroke-width="1"/></svg>`;
+        const berry = (cls, rot = 0) => `<svg class="w-14 h-14 ${cls} absolute ph-sway-gentle" style="transform:rotate(${rot}deg)" viewBox="0 0 56 56" fill="none"><path d="M16 18C22 12 34 12 40 18C43 26 36 44 28 46C20 44 13 26 16 18Z" fill="#fb7185" stroke="#9f1239" stroke-width="1.2"/><path d="M18 17L24 10L28 16L32 10L38 17L31 20L25 20Z" fill="#86efac" stroke="#166534" stroke-width="1"/><circle cx="24" cy="26" r="1" fill="#fef08a"/><circle cx="32" cy="27" r="1" fill="#fef08a"/><circle cx="28" cy="34" r="1" fill="#fef08a"/><circle cx="23" cy="36" r="1" fill="#fef08a"/><circle cx="32" cy="37" r="1" fill="#fef08a"/><circle cx="14" cy="14" r="4" fill="#fff"/><circle cx="14" cy="14" r="1.6" fill="#facc15"/></svg>`;
+        const bee = (cls, delay = '0s') => `<svg class="w-6 h-6 ${cls} absolute ph-bee-buzz" style="animation-delay:${delay}" viewBox="0 0 24 24" fill="none"><ellipse cx="11" cy="9" rx="3" ry="2.2" fill="#e0f2fe" stroke="#94a3b8" stroke-width=".8"/><ellipse cx="14" cy="9" rx="3" ry="2.2" fill="#e0f2fe" stroke="#94a3b8" stroke-width=".8"/><ellipse cx="12" cy="14" rx="4.8" ry="3.4" fill="#facc15" stroke="#78350f" stroke-width="1"/><path d="M10 11V17M13 11V17" stroke="#78350f" stroke-width="1.3"/></svg>`;
+        return `<div class="absolute inset-0 pointer-events-none z-20 overflow-hidden rounded-[inherit]">
+          <div class="absolute inset-x-0 top-0 h-3 opacity-80" style="background:repeating-linear-gradient(90deg,rgba(251,207,232,.55) 0 10px,rgba(255,255,255,.35) 10px 20px)"></div>
+          <div class="absolute inset-x-0 bottom-0 h-3 opacity-80" style="background:repeating-linear-gradient(90deg,rgba(251,207,232,.55) 0 10px,rgba(255,255,255,.35) 10px 20px)"></div>
+          <svg class="absolute inset-x-0 top-1.5 w-full h-3.5 opacity-85" preserveAspectRatio="none" viewBox="0 0 300 14" fill="none"><path d="M0 4 Q10 13 20 4 Q30 13 40 4 Q50 13 60 4 Q70 13 80 4 Q90 13 100 4 Q110 13 120 4 Q130 13 140 4 Q150 13 160 4 Q170 13 180 4 Q190 13 200 4 Q210 13 220 4 Q230 13 240 4 Q250 13 260 4 Q270 13 280 4 Q290 13 300 4" stroke="#fff1f2" stroke-width="2.2" fill="rgba(255,241,242,.25)"/></svg>
+          ${berry('top-0 left-0', -10)}${bow('top-0.5 right-0.5')}${bow('bottom-0.5 left-0.5')}${berry('bottom-0 right-0', 12)}
+          ${bee('top-7 left-14', '0s')}${bee('bottom-8 right-14', '-1.2s')}
+        </div>`;
+      }
+      if (k === 'cat-cafe') {
+        const lightBulb = (left, delay) => `<span class="ph-star" style="top:5px;left:${left};--dur:2.1s;animation-delay:${delay};color:#fde68a;font-size:11px;text-shadow:0 0 8px #fde68a;">✦</span>`;
+        return `<div class="absolute inset-0 pointer-events-none z-20 overflow-hidden rounded-[inherit]">
+          <svg class="absolute inset-x-0 top-0 w-full h-9 opacity-90" preserveAspectRatio="none" viewBox="0 0 320 36" fill="none"><path d="M0 4 Q80 24 160 8 Q240 24 320 4" stroke="#e9d5ff" stroke-width="1.3" stroke-dasharray="3 3"/></svg>
+          ${lightBulb('14%', '0s')}${lightBulb('32%', '-.5s')}${lightBulb('50%', '-1s')}${lightBulb('68%', '-1.4s')}${lightBulb('86%', '-.8s')}
+          <svg class="w-16 h-12 absolute top-1 left-1.5 ph-float-bob" viewBox="0 0 64 48" fill="none"><ellipse cx="32" cy="31" rx="18" ry="11" fill="#fef3c7" stroke="#6b21a8" stroke-width="1.2"/><path d="M22 25C22 18 28 16 32 22C36 16 42 18 42 25" fill="#fb923c" opacity=".8"/><path d="M18 23L15 14L24 19Z" fill="#fef3c7" stroke="#6b21a8" stroke-width="1.1"/><path d="M40 19L49 14L46 23Z" fill="#78350f" stroke="#6b21a8" stroke-width="1.1"/><path d="M24 27Q27 29 30 27M34 27Q37 29 40 27" stroke="#4c1d95" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <svg class="w-12 h-14 absolute bottom-1 right-1.5" viewBox="0 0 48 56" fill="none"><path d="M20 18Q18 11 22 6" stroke="#fde68a" stroke-width="1.4" stroke-linecap="round" class="ph-steam-rise"/><path d="M27 17Q29 10 25 5" stroke="#e9d5ff" stroke-width="1.4" stroke-linecap="round" class="ph-steam-rise" style="animation-delay:-1.1s"/><path d="M12 24H34V36C34 42 29 45 23 45C17 45 12 42 12 36Z" fill="#f5d0fe" stroke="#6b21a8" stroke-width="1.2"/><path d="M34 27C39 27 39 36 34 36" stroke="#6b21a8" stroke-width="1.4"/><ellipse cx="23" cy="24" rx="11" ry="3" fill="#a855f7" opacity=".45"/></svg>
+          <span class="absolute bottom-2 left-2.5 text-sm ph-sway-gentle">🥐</span>
+          <span class="absolute top-3 right-2.5 text-sm ph-sway-gentle" style="animation-delay:-1.4s">🪻</span>
+        </div>`;
+      }
+      if (k === 'pastel-gamer') {
+        return `<div class="absolute inset-0 pointer-events-none z-20 overflow-hidden rounded-[inherit]">
+          <svg class="w-14 h-16 absolute top-1 left-1 ph-float-bob" viewBox="0 0 56 64" fill="none"><rect x="10" y="6" width="34" height="50" rx="6" fill="#e9d5ff" stroke="#7e22ce" stroke-width="1.3"/><rect x="15" y="12" width="24" height="19" rx="2.5" fill="#bae6fd" stroke="#7e22ce" stroke-width="1"/><path d="M19 42H25M22 39V45" stroke="#ec4899" stroke-width="2.2" stroke-linecap="round"/><circle cx="34" cy="40" r="2.2" fill="#f472b6"/><circle cx="38" cy="44" r="2.2" fill="#38bdf8"/></svg>
+          <svg class="w-14 h-14 absolute bottom-1 right-1 ph-sway-gentle" viewBox="0 0 56 56" fill="none"><path d="M14 34C14 21 20 16 28 16C36 16 42 21 42 34" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/><path d="M20 17L17 6L24 14Z" fill="#fbcfe8" stroke="#db2777" stroke-width="1.1"/><path d="M36 17L39 6L32 14Z" fill="#fbcfe8" stroke="#db2777" stroke-width="1.1"/><rect x="9" y="30" width="9" height="14" rx="4.5" fill="#93c5fd" stroke="#db2777" stroke-width="1.1"/><rect x="38" y="30" width="9" height="14" rx="4.5" fill="#93c5fd" stroke="#db2777" stroke-width="1.1"/></svg>
+          <span class="absolute top-1.5 right-3 text-sm ph-float-bob" style="animation-delay:-1s">👾</span>
+          <span class="absolute bottom-2 left-2.5 text-sm ph-sway-gentle">🧋</span>
+          <span class="ph-star" style="top:14px;right:34px;--dur:2s;color:#fde68a;font-size:12px;">✦</span>
+          <span class="ph-star" style="bottom:14px;left:36px;--dur:2.6s;color:#93c5fd;font-size:11px;">★</span>
+        </div>`;
+      }
+      if (k === 'botanical-frog') {
+        const frog = (cls, delay = '0s') => `<svg class="w-12 h-11 ${cls} absolute ph-float-bob" style="animation-delay:${delay}" viewBox="0 0 48 44" fill="none"><ellipse cx="24" cy="35" rx="18" ry="5" fill="#4ade80" fill-opacity=".45" stroke="#15803d" stroke-width="1"/><ellipse cx="24" cy="24" rx="12" ry="9" fill="#86efac" stroke="#166534" stroke-width="1.2"/><circle cx="17" cy="15" r="4.2" fill="#86efac" stroke="#166534" stroke-width="1.2"/><circle cx="31" cy="15" r="4.2" fill="#86efac" stroke="#166534" stroke-width="1.2"/><circle cx="17" cy="15" r="1.7" fill="#14532d"/><circle cx="31" cy="15" r="1.7" fill="#14532d"/><circle cx="14" cy="22" r="2" fill="#fda4af" opacity=".8"/><circle cx="34" cy="22" r="2" fill="#fda4af" opacity=".8"/><path d="M20 23Q24 26 28 23" stroke="#14532d" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+        const vine = (cls) => `<svg class="w-24 h-20 ${cls} absolute ph-sway-gentle" viewBox="0 0 96 80" fill="none"><path d="M2 12Q30 14 54 6Q74 16 90 10" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/><path d="M12 12Q14 34 8 56" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="24" cy="11" rx="6" ry="3.5" transform="rotate(-18 24 11)" fill="#86efac" stroke="#166534" stroke-width="1"/><ellipse cx="48" cy="10" rx="6" ry="3.5" transform="rotate(14 48 10)" fill="#4ade80" stroke="#166534" stroke-width="1"/><ellipse cx="74" cy="12" rx="5.5" ry="3.2" transform="rotate(-12 74 12)" fill="#86efac" stroke="#166534" stroke-width="1"/><ellipse cx="11" cy="32" rx="5.5" ry="3.2" transform="rotate(28 11 32)" fill="#4ade80" stroke="#166534" stroke-width="1"/></svg>`;
+        return `<div class="absolute inset-0 pointer-events-none z-20 overflow-hidden rounded-[inherit]">${vine('top-0 left-0')}${vine('top-0 right-0 scale-x-[-1]')}${frog('top-1 right-2', '0s')}${frog('bottom-0.5 left-2', '-1.1s')}<span class="absolute bottom-1.5 right-2.5 text-sm ph-sway-gentle">🍄</span></div>`;
+      }
+      if (k === 'dreamy-celestial') {
+        const star = (pos, dur, delay) => `<span class="ph-star" style="${pos};--dur:${dur};animation-delay:${delay};color:#fde68a;font-size:12px;text-shadow:0 0 8px #fde68a;">✦</span>`;
+        return `<div class="absolute inset-0 pointer-events-none z-20 overflow-hidden rounded-[inherit]">
+          <svg class="w-16 h-16 absolute top-0 left-0 ph-sway-gentle" viewBox="0 0 64 64" fill="none"><path d="M4 32V8C4 5.8 5.8 4 8 4H32" stroke="#fde68a" stroke-width="1.6"/><path d="M10 10C18 20 30 20 42 8" stroke="#fef3c7" stroke-width="1" stroke-dasharray="2 3"/><path d="M24 22A10 10 0 1 0 36 36A7.5 7.5 0 1 1 24 22Z" fill="#fde68a" stroke="#fef08a" stroke-width="1"/></svg>
+          <svg class="w-14 h-20 absolute top-0 right-1 ph-sway-gentle" style="animation-delay:-1.2s" viewBox="0 0 56 80" fill="none"><line x1="28" y1="0" x2="28" y2="18" stroke="#fde68a" stroke-width="1.2"/><circle cx="28" cy="28" r="10" stroke="#fde68a" stroke-width="1.5" fill="rgba(167,139,250,.18)"/><path d="M21 28L28 20L35 28L28 36Z" stroke="#e9d5ff" stroke-width="1"/><path d="M20 39L17 56M28 40L28 60M36 39L39 56" stroke="#c4b5fd" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <svg class="w-14 h-14 absolute bottom-0.5 left-1.5 ph-float-bob" viewBox="0 0 56 56" fill="none"><path d="M22 14A15 15 0 1 0 42 36A11.5 11.5 0 1 1 22 14Z" fill="#fde68a" opacity=".92"/><circle cx="28" cy="43" r="1.5" fill="#fef3c7"/><circle cx="34" cy="41" r="1.5" fill="#fef3c7"/></svg>
+          <span class="absolute bottom-2 right-3 text-sm ph-float-bob" style="animation-delay:-.8s">🧸</span>
+          ${star('top:8px;left:42%', '2.2s', '0s')}${star('top:14px;right:24%', '2.8s', '-.9s')}${star('bottom:14px;left:22%', '2.5s', '-1.4s')}
+        </div>`;
+      }
+      return '';
+    }
 
     function applyProfileCardBorder(cardEl, borderKey) {
       if (!cardEl) return;
+      [...cardEl.classList].filter((c) => c.startsWith('ph-border-cf-')).forEach((c) => cardEl.classList.remove(c));
       cardEl.classList.remove(
         'ph-border-none', 'ph-border-shimmer', 'ph-border-lace', 'ph-border-neon', 'ph-border-rainbow',
         'ph-border-hearts', 'ph-border-frost', 'ph-border-double', 'ph-border-marquee',
-        'ph-border-spin', 'ph-border-candy', 'ph-border-aurora', 'ph-border-heartbeat', 'ph-border-twinkle', 'ph-border-ribbon'
+        'ph-border-spin', 'ph-border-candy', 'ph-border-aurora', 'ph-border-heartbeat', 'ph-border-twinkle', 'ph-border-ribbon',
+        'ph-border-filigree', 'ph-border-sakura-bough', 'ph-border-celestial', 'ph-border-cyber-prism',
+        'ph-border-coquette', 'ph-border-butterfly-arch', 'ph-border-crystal-heart', 'ph-border-angel-wings',
+        'ph-border-strawberry-picnic', 'ph-border-cat-cafe', 'ph-border-pastel-gamer', 'ph-border-botanical-frog', 'ph-border-dreamy-celestial'
       );
       const valid = HEADER_BORDER_OPTIONS.some((o) => o.id === borderKey) ? borderKey : 'shimmer';
       cardEl.classList.add('ph-border-frame', `ph-border-${valid}`);
@@ -4765,6 +5344,15 @@
       if (!card || !banner) return;
 
       applyProfileCardBorder(card, pendingHeaderStyle.border);
+      const oldOv = card.querySelector('.hc-frame-ov');
+      if (oldOv) oldOv.remove();
+      const ovHtml = renderHeaderFrameOverlayHtml(pendingHeaderStyle.border);
+      if (ovHtml) {
+        const d = document.createElement('div');
+        d.className = 'hc-frame-ov absolute inset-0 pointer-events-none z-20';
+        d.innerHTML = ovHtml;
+        card.appendChild(d);
+      }
       banner.innerHTML = renderHeaderBannerHtml(pendingHeaderStyle, pendingCustomHeaderUrl);
 
       const bgMeta = HEADER_BG_OPTIONS.find((o) => o.id === pendingHeaderStyle.bg) || HEADER_BG_OPTIONS[0];
@@ -4799,7 +5387,7 @@
 
       const pfpPrev = document.getElementById('hc-preview-avatar');
       if (pfpPrev) {
-        pfpPrev.innerHTML = avatarHtml({ ...mp, avatarFrame: pendingAvatarFrame }, 'w-9 h-9 text-xs', true);
+        pfpPrev.innerHTML = avatarHtml({ ...mp, avatarFrame: pendingAvatarFrame }, 'w-16 h-16 text-base', true);
       }
 
       const frameContainer = document.getElementById('hc-frame-options');
@@ -4808,7 +5396,7 @@
           const active = pendingAvatarFrame === fr.id;
           return `
             <button type="button" data-hc-frame="${fr.id}" class="p-2 rounded-xl border text-center transition-all ${active ? 'border-blush-300 bg-blush-300/15 text-white' : 'border-ink-700/80 bg-ink-950/70 text-zinc-300 hover:border-blush-300/40'}">
-              ${fr.img ? `<img src="${fr.img}" alt="${escapeHtml(fr.label)}" class="w-8 h-8 mx-auto mb-0.5 object-contain" />` : `<div class="text-sm mb-0.5">${fr.icon}</div>`}
+              <div class="hc-thumb flex justify-center py-3">${avatarHtml({ ...mp, avatarFrame: fr.id }, 'w-11 h-11 text-xs', true)}</div>
               <div class="text-[10px] font-medium truncate">${fr.label}</div>
             </button>
           `;
@@ -4832,7 +5420,7 @@
           const active = pendingHeaderStyle.border === opt.id;
           return `
             <button type="button" data-hc-border="${opt.id}" class="p-2 rounded-xl border text-left transition-all ${active ? 'border-blush-300 bg-blush-300/15 text-white' : 'border-ink-700/80 bg-ink-950/70 text-zinc-300 hover:border-blush-300/40'}">
-              <div class="h-6 w-full rounded-lg mb-1.5 bg-ink-900 ph-border-frame ph-border-${opt.id}"></div>
+              ${(opt.id.startsWith('cf-') || ['candy','filigree','coquette','butterfly-arch','angel-wings'].includes(opt.id)) ? `<div class="hc-thumb relative h-16 w-full rounded-lg mb-1.5 bg-ink-800 overflow-hidden"><div class="cute-header cf-on-card" data-frame="${opt.id.startsWith('cf-') ? opt.id.slice(3) : 'h-' + opt.id}"></div></div>` : `<div class="h-16 w-full rounded-lg mb-1.5 bg-ink-900 ph-border-frame ph-border-${opt.id}"></div>`}
               <div class="text-[11px] font-medium truncate">${opt.label}</div>
             </button>
           `;
@@ -4980,13 +5568,34 @@
       }).join('');
     }
 
+    async function syncChatThemeToSupabase(otherId, themeKey) {
+      if (!sb || !sbUserId || !otherId || otherId === 'bot') return;
+      try {
+        await sb.from('messages').insert({
+          sender_id: sbUserId,
+          receiver_id: otherId,
+          msg_type: 'theme_sync',
+          content: JSON.stringify({ theme: themeKey, updatedBy: (state.myProfile && state.myProfile.name) || 'Partner' }),
+          status: 'seen',
+          expires_at: new Date(Date.now() + 365 * 86400000).toISOString(),
+        });
+      } catch {}
+    }
+
     function openChatCustomizerModal() {
       if (state.activeUserId === 'bot') return;
       const u = USERS.find((x) => x.id === state.activeUserId) || USERS[0];
       if (!u) return;
       const prefs = (state.chatPrefs && state.chatPrefs[u.id]) || {};
+      const tMeta = getChatThemeMeta(u.id);
       pendingChatTheme = getChatThemeKey(u.id);
-      document.getElementById('cc-subtitle').textContent = `Customize your chat with ${u.name} (${u.handle})`;
+      document.getElementById('cc-subtitle').textContent = `Shared with ${u.name} (${u.handle}) — visible & editable by both of you`;
+      const sBadge = document.getElementById('cc-shared-badge');
+      if (sBadge) {
+        sBadge.textContent = tMeta.updatedBy && pendingChatTheme !== 'default'
+          ? `Set by ${tMeta.updatedBy} · Both can edit`
+          : 'Shared · Both can view & edit';
+      }
       document.getElementById('cc-nickname-input').value = prefs.nickname || '';
       renderChatThemeOptions();
       document.getElementById('chat-customizer-modal').classList.remove('hidden');
@@ -4999,20 +5608,45 @@
     document.getElementById('btn-cc-reset-nickname').addEventListener('click', () => {
       document.getElementById('cc-nickname-input').value = '';
     });
-    document.getElementById('btn-save-chat-customizer').addEventListener('click', () => {
+    document.getElementById('btn-cc-remove-theme').addEventListener('click', () => {
       const uid = state.activeUserId;
       if (!uid || uid === 'bot') return;
+      pendingChatTheme = 'default';
       state.chatPrefs = state.chatPrefs || {};
       state.chatPrefs[uid] = {
-        theme: pendingChatTheme,
+        theme: 'default',
         nickname: document.getElementById('cc-nickname-input').value.trim(),
+        updatedBy: (state.myProfile && state.myProfile.name) || 'You',
+        updatedAt: Date.now(),
       };
+      writeSharedChatTheme(uid, 'default', (state.myProfile && state.myProfile.name) || 'You');
+      syncChatThemeToSupabase(uid, 'default');
       document.getElementById('chat-customizer-modal').classList.add('hidden');
       saveState();
       renderChatSidebar();
       renderChatMessages();
       if (window.lucide) lucide.createIcons();
-      showToast('Chat theme & nickname updated ✨');
+      showToast('Chat theme removed for both of you');
+    });
+    document.getElementById('btn-save-chat-customizer').addEventListener('click', () => {
+      const uid = state.activeUserId;
+      if (!uid || uid === 'bot') return;
+      const myName = (state.myProfile && state.myProfile.name) || 'You';
+      state.chatPrefs = state.chatPrefs || {};
+      state.chatPrefs[uid] = {
+        theme: pendingChatTheme,
+        nickname: document.getElementById('cc-nickname-input').value.trim(),
+        updatedBy: myName,
+        updatedAt: Date.now(),
+      };
+      writeSharedChatTheme(uid, pendingChatTheme, myName);
+      syncChatThemeToSupabase(uid, pendingChatTheme);
+      document.getElementById('chat-customizer-modal').classList.add('hidden');
+      saveState();
+      renderChatSidebar();
+      renderChatMessages();
+      if (window.lucide) lucide.createIcons();
+      showToast('Shared chat theme saved ✨');
     });
 
     // Global delegation for visiting profiles, note clicks, and profile actions
@@ -5662,23 +6296,94 @@
     ].map((c) => ({ ...c, suit: 'Major' }));
 
     const MINOR_SUITS = [
-      { suit: 'Wands', icon: '🜂', themeLove: 'fiery chemistry and bold initiative', themeEmo: 'passionate, restless energy', themeGrowth: 'creative courage and momentum' },
-      { suit: 'Cups', icon: '♡', themeLove: 'tender affection and emotional closeness', themeEmo: 'deep, flowing feelings', themeGrowth: 'heart-centered intuition and empathy' },
-      { suit: 'Swords', icon: '⚔', themeLove: 'honest words and clear boundaries', themeEmo: 'sharp mental clarity over doubt', themeGrowth: 'truthful decisions and perspective' },
-      { suit: 'Pentacles', icon: '◈', themeLove: 'steady loyalty and thoughtful care', themeEmo: 'grounded, comforting calm', themeGrowth: 'patient, tangible progress' },
+      { suit: 'Wands', icon: '🜂', element: 'Fire' },
+      { suit: 'Cups', icon: '♡', element: 'Water' },
+      { suit: 'Swords', icon: '⚔', element: 'Air' },
+      { suit: 'Pentacles', icon: '◈', element: 'Earth' },
     ];
     const MINOR_RANKS = ['Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Page', 'Knight', 'Queen', 'King'];
+    const MINOR_AUTHENTIC = {
+      Wands: [
+        ['New spark, inspiration, bold start', 'A thrilling burst of attraction or creative fire.', 'Creative block, delayed launch, or hesitation.'],
+        ['Planning, crossroads, future vision', 'Weighing next steps between comfort and adventure.', 'Fear of the unknown or second-guessing your path.'],
+        ['Expansion, foresight, momentum', 'Long-distance or big-picture plans begin to pay off.', 'Obstacles, delays, or playing it too safe.'],
+        ['Celebration, homecoming, stability', 'Warmth, shared milestones, and joyful harmony.', 'Restlessness at home or delayed celebration.'],
+        ['Friction, competition, playful tension', 'Mixed signals or spirited debate—clear the air.', 'Avoiding conflict or finally resolving tension.'],
+        ['Victory, recognition, confidence', 'Mutual admiration and proud, visible progress.', 'Self-doubt or seeking external validation too hard.'],
+        ['Standing ground, resilience, courage', 'Protecting your boundaries despite outside noise.', 'Feeling overwhelmed or giving up ground too soon.'],
+        ['Swift movement, messages, clarity', 'Fast-moving texts, plans, and sudden alignment.', 'Miscommunication, delays, or rushed decisions.'],
+        ['Perseverance, boundaries, grit', 'You have come far—guard your energy wisely.', 'Exhaustion, defensiveness, or needing rest.'],
+        ['Heavy burden, responsibility, burnout', 'Carrying too much alone—share the weight.', 'Releasing obligations and delegating stress.'],
+        ['Curious messenger, fresh enthusiasm', 'Flirty, spontaneous news or a playful spark.', 'Scattered energy or lack of follow-through.'],
+        ['Dashing passion, bold pursuit', 'Impulsive charm and fearless forward motion.', 'Haste, frustration, or cooling off too quickly.'],
+        ['Magnetic warmth, confidence, radiance', 'Attracting others effortlessly through authenticity.', 'Insecurity, jealousy, or dimmed confidence.'],
+        ['Visionary leader, bold mastery', 'Taking decisive, generous lead in love and goals.', 'Impulsive pride or overbearing expectations.'],
+      ],
+      Cups: [
+        ['Overflowing heart, new love, intuition', 'Emotional renewal and deep, genuine affection.', 'Guarded heart or unexpressed feelings.'],
+        ['Soulful connection, mutual bond', 'Harmonious partnership and balanced reciprocity.', 'Misalignment, tension, or emotional distance.'],
+        ['Friendship, celebration, joy', 'Laughter, shared company, and warm gatherings.', 'Social burnout or gossip clouding the mood.'],
+        ['Apathy, contemplation, missed cue', 'Looking inward—notice the quiet gift right beside you.', 'Sudden clarity and re-engaging with life.'],
+        ['Grief, regret, focusing on loss', 'Acknowledge disappointment, then turn toward what remains.', 'Acceptance, forgiveness, and emotional healing.'],
+        ['Nostalgia, sweet memories, innocence', 'Warmth from the past or gentle, sincere care.', 'Living in the past or outgrowing old patterns.'],
+        ['Daydreams, illusion, many choices', 'Sort fantasy from reality before committing your heart.', 'Clarity piercing through wishful thinking.'],
+        ['Walking away, seeking deeper meaning', 'Leaving behind what no longer fulfills your spirit.', 'Fear of change or lingering in a stale space.'],
+        ['Wish fulfillment, contentment, joy', 'Emotional satisfaction and gratitude in full bloom.', 'Overindulgence or hollow surface pleasures.'],
+        ['Lasting harmony, emotional bliss', 'Deep belonging, peace, and shared happiness.', 'Disconnected routines or unmet emotional needs.'],
+        ['Tender message, poetic sensitivity', 'A sweet confession, apology, or creative daydream.', 'Emotional immaturity or creative sensitivity blocked.'],
+        ['Romantic dreamer, heartfelt offer', 'Following your heart with gentle, sincere devotion.', 'Unrealistic expectations or moody withdrawal.'],
+        ['Deep empathy, calm intuition', 'Compassionate listening and serene emotional depth.', 'Absorbing others’ stress or neglecting self-care.'],
+        ['Emotional balance, wise compassion', 'Steady, mature kindness even in turbulent moments.', 'Repressed feelings or emotional volatility.'],
+      ],
+      Swords: [
+        ['Breakthrough, crisp truth, clarity', 'A sharp realization cuts cleanly through confusion.', 'Mental fog, harsh words, or clouded judgment.'],
+        ['Stalemate, guardedness, tough choice', 'Trust your intuition to break an emotional deadlock.', 'Overthinking lifting—a decision becomes unavoidable.'],
+        ['Heartache, painful truth, release', 'Honesty stings now, yet clears space for real healing.', 'Recovering from hurt and releasing old sorrow.'],
+        ['Rest, sanctuary, quiet recovery', 'Step back from noise to restore your mental peace.', 'Restlessness, burnout, or refusing needed rest.'],
+        ['Hollow victory, ego clash, tension', 'Choose peace over winning an argument.', 'Making amends and walking away from drama.'],
+        ['Transition, calmer waters ahead', 'Moving gently from heavy stress toward relief.', 'Resisting necessary change or unfinished baggage.'],
+        ['Discretion, strategy, hidden motives', 'Be candid with yourself and watch for half-truths.', 'Coming clean or rethinking a clever shortcut.'],
+        ['Self-limiting beliefs, feeling trapped', 'The blindfold is loose—step past anxious overthinking.', 'Self-empowerment and breaking free of doubt.'],
+        ['Late-night worry, anxiety, spirals', 'Breathe through the worry; dawn brings perspective.', 'Hope returning and releasing harsh self-criticism.'],
+        ['Clean ending, rock bottom, dawn', 'A painful chapter closes for good—the sky is clearing.', 'Inevitable transition and slow, steady recovery.'],
+        ['Sharp curiosity, alert mind', 'Direct questions, candid messages, and quick wit.', 'Defensive chatter or speaking without thinking.'],
+        ['Fast action, fierce conviction', 'Charging straight toward truth with bold focus.', 'Reckless haste or scattered, impatient energy.'],
+        ['Clear boundaries, independent truth', 'Honest, perceptive clarity without bitterness.', 'Cold detachment or overly sharp criticism.'],
+        ['Objective wisdom, fair judgment', 'Clear-headed discernment and principled choices.', 'Rigid logic or misuse of sharp authority.'],
+      ],
+      Pentacles: [
+        ['Grounded gift, prosperity, fresh root', 'Tangible opportunity, security, and steady promise.', 'Missed chance or rushing a practical plan.'],
+        ['Juggling priorities, flexible balance', 'Adapting gracefully between work, rest, and love.', 'Overcommitted schedule or dropped responsibilities.'],
+        ['Craftsmanship, teamwork, steady skill', 'Building something lasting through shared effort.', 'Misaligned teamwork or lack of focus on craft.'],
+        ['Security, holding tight, stability', 'Protecting your peace, savings, and boundaries.', 'Fear of scarcity or gripping too tightly.'],
+        ['Hardship, feeling left out, resilience', 'Support is closer than it looks—ask for help.', 'Recovery, renewed warmth, and turning a corner.'],
+        ['Generosity, give-and-take, fairness', 'Balanced kindness and mutual support.', 'One-sided effort or strings attached to gifts.'],
+        ['Patience, slow harvest, reflection', 'Quiet growth is underway—trust the long game.', 'Impatience or questioning whether effort pays off.'],
+        ['Diligence, mastery, daily devotion', 'Small, consistent care creates real excellence.', 'Perfectionism or feeling stuck in routine.'],
+        ['Self-sufficiency, grace, abundance', 'Enjoying the comfort and independence you earned.', 'Overworking or doubting your own worth.'],
+        ['Legacy, lasting wealth, rooted home', 'Enduring stability, family warmth, and long-term security.', 'Short-term instability or clashing traditions.'],
+        ['Diligent student, practical news', 'Steady curiosity and a grounded new plan.', 'Procrastination or lack of practical follow-through.'],
+        ['Reliable steadiness, loyal effort', 'Slow, trustworthy progress that stands the test of time.', 'Stubbornness or feeling stuck in a rut.'],
+        ['Warm nurture, comfort, grounded care', 'Cozy abundance, practical love, and calm presence.', 'Neglecting your own comfort while caring for others.'],
+        ['Abundant mastery, steady provider', 'Dependable strength, calm security, and earned success.', 'Stubborn materialism or overwork.'],
+      ],
+    };
+
     const MINOR_ARCANA = [];
     MINOR_SUITS.forEach((sInfo) => {
       MINOR_RANKS.forEach((rank, rIdx) => {
+        const auth = (MINOR_AUTHENTIC[sInfo.suit] && MINOR_AUTHENTIC[sInfo.suit][rIdx]) || ['Balanced energy', 'Steady flow.', 'Reflect and rebalance.'];
         MINOR_ARCANA.push({
           name: `${rank} of ${sInfo.suit}`,
           numeral: rIdx < 10 ? String(rIdx + 1) : rank[0] + rank[1],
           icon: sInfo.icon,
           suit: sInfo.suit,
-          love: `${rank} energy brings ${sInfo.themeLove} to your connections.`,
-          emotions: `Notice ${sInfo.themeEmo} guiding your mood today.`,
-          growth: `Focus on ${sInfo.themeGrowth} as your next step.`,
+          element: sInfo.element,
+          keywords: auth[0],
+          love: auth[1],
+          emotions: `${auth[0]} — ${auth[1]}`,
+          growth: auth[1],
+          reversedDesc: auth[2],
         });
       });
     });
@@ -5738,86 +6443,149 @@
     let tarotFocus = 'love';
     let lastPetalFortune = null;
 
-    // ==================== SHUFFLED FACE-DOWN TAROT (uses TAROT_DECK, 78 cards) ====================
-    const TAROT_SLOTS = ['Love', 'Emotions', 'Growth'];
-
-    // ---- Reversed card support ----
-    const TAROT_REVERSE_CHANCE = 0.4; // ~ how often a drawn card lands upside-down
+    // ==================== AUTHENTIC 78-CARD TAROT ENGINE ====================
+    const TAROT_SPREADS = {
+      daily: { id: 'daily', label: 'Daily Draw (1)', slots: ['Today’s Energy'] },
+      ppf: { id: 'ppf', label: 'Past · Present · Future (3)', slots: ['Past', 'Present', 'Future'] },
+      leg: { id: 'leg', label: 'Love · Emotions · Growth (3)', slots: ['Love', 'Emotions', 'Growth'] },
+      mbs: { id: 'mbs', label: 'Mind · Body · Spirit (3)', slots: ['Mind', 'Body', 'Spirit'] },
+      crossroads: { id: 'crossroads', label: 'Crossroads (5)', slots: ['Situation', 'Challenge', 'Hidden', 'Advice', 'Outcome'] },
+    };
+    const TAROT_REVERSE_CHANCE = 0.35;
     const REV_MAJOR = ['hesitation, naivety, or fear of the leap','scattered focus or untapped potential','ignored intuition or hidden motives','smothering, creative block, or neglecting yourself','rigid control or stubborn pride','rebelling against outdated rules','misalignment, doubt, or a choice you are avoiding','scattered direction or lost momentum','self-doubt or burnout','isolation or avoiding your inner voice','resisting change or bad timing','dishonesty or dodging accountability','stalling or needless sacrifice','clinging to what has already ended','imbalance or excess','an unhealthy hold starting to loosen','resisting a change you already feel coming','lost hope or quiet self-doubt','confusion lifting, or lingering anxiety','dimmed optimism or a passing cloud','self-doubt or ignoring a call to renew','unfinished business or a delayed finish'];
     const REV_SUIT = { Wands: 'a stalled spark or scattered energy', Cups: 'guarded or blocked feelings', Swords: 'foggy thinking or unspoken words', Pentacles: 'worry over stability or neglected details' };
-    function tarotRevTheme(c) { const i = MAJOR_ARCANA.indexOf(c); return i >= 0 ? REV_MAJOR[i] : (REV_SUIT[c.suit] || 'a pause in momentum'); }
-    function tarotMeaning(c, key, rev) {
-      if (!rev) return c[key];
+    function tarotRevTheme(c) { const i = MAJOR_ARCANA.indexOf(c); return i >= 0 ? REV_MAJOR[i] : (c.reversedDesc || REV_SUIT[c.suit] || 'a pause in momentum'); }
+    function tarotMeaning(c, slotLabel, rev) {
+      const lower = (slotLabel || '').toLowerCase();
+      if (!rev) {
+        if (lower.includes('love')) return c.love;
+        if (lower.includes('emotion') || lower.includes('spirit') || lower.includes('hidden')) return c.emotions;
+        return c.growth || c.love;
+      }
       const th = tarotRevTheme(c);
-      if (key === 'love') return `Reversed — ${th}. Soften, stay honest, and give your connections room to breathe.`;
-      if (key === 'emotions') return `Reversed — ${th} may be stirring beneath the surface; name the feeling gently.`;
-      return `Reversed — ${th}. Slow down, reflect, and adjust your approach before moving on.`;
+      return `Reversed — ${th} In the ${slotLabel} position, pause, reflect gently, and realign before acting.`;
     }
-    let tarot = { order: null, rev: null, picks: [], anim: false, seen: false, flipped: [false, false, false], justFlipped: null, justDragged: false };
+    function tarotSynthesis(cards, revs, question, spreadObj) {
+      const suits = cards.map((c) => c.suit || 'Major');
+      const counts = suits.reduce((acc, s) => { acc[s] = (acc[s] || 0) + 1; return acc; }, {});
+      const topSuit = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+      const revCount = revs.filter(Boolean).length;
+      const suitFlavor = {
+        Major: 'Major Arcana archetypes dominate this spread—karmic turning points and deeper life lessons are at play.',
+        Wands: 'Fire (Wands) leads this reading—passion, creative drive, and bold initiative shape your path.',
+        Cups: 'Water (Cups) leads this reading—intuition, heart-centered bonds, and emotional truth guide the answer.',
+        Swords: 'Air (Swords) leads this reading—clarity, honest communication, and decisive perspective are key.',
+        Pentacles: 'Earth (Pentacles) leads this reading—patience, grounded care, and tangible results anchor you.',
+      }[topSuit];
+      const balanceNote = revCount === 0
+        ? 'All cards landed upright, signaling clear, unobstructed energy.'
+        : revCount === cards.length
+        ? 'All cards landed reversed—this is an inward, reflective cycle asking you to slow down and untangle blocks first.'
+        : `${revCount} of ${cards.length} cards landed reversed, highlighting where quiet reflection will unlock smoother momentum.`;
+      const qNote = question ? `Regarding “${question}”: ` : `For your ${spreadObj.label} reading: `;
+      return `${qNote}${suitFlavor} ${balanceNote}`;
+    }
+    let tarot = { spreadId: 'leg', question: '', order: null, rev: null, picks: [], anim: false, seen: false, flipped: [], justFlipped: null, justDragged: false, cutCount: 0 };
+    function tarotGetSpread() { return TAROT_SPREADS[tarot.spreadId] || TAROT_SPREADS.leg; }
     function tarotShuffle() {
       const a = TAROT_DECK.map((_, i) => i);
       for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-      tarot.order = a; tarot.rev = TAROT_DECK.map(() => Math.random() < TAROT_REVERSE_CHANCE); tarot.picks = []; tarot.anim = true; tarot.flipped = [false, false, false]; tarot.justFlipped = null;
+      const len = tarotGetSpread().slots.length;
+      tarot.order = a; tarot.rev = TAROT_DECK.map(() => Math.random() < TAROT_REVERSE_CHANCE);
+      tarot.picks = new Array(len).fill(null); tarot.anim = true; tarot.flipped = new Array(len).fill(false); tarot.justFlipped = null;
+    }
+    function tarotCutDeck() {
+      if (!tarot.order) tarotShuffle();
+      const cutAt = 20 + Math.floor(Math.random() * 38);
+      tarot.order = [...tarot.order.slice(cutAt), ...tarot.order.slice(0, cutAt)];
+      tarot.cutCount += 1;
+      tarot.anim = true;
     }
     function tarotBack(cls, glyph = 'text-lg') {
-      return `<div class="${cls} rounded-lg border border-blush-300/50 bg-gradient-to-br from-ink-850 to-ink-950 flex items-center justify-center p-0.5"><div class="w-full h-full rounded-md border border-blush-300/25 flex items-center justify-center text-blush-300 ${glyph}">✦</div></div>`;
+      return `<div class="${cls} rounded-xl border border-blush-300/50 bg-gradient-to-br from-ink-850 via-[#1a1326] to-ink-950 flex items-center justify-center p-1 shadow-inner"><div class="w-full h-full rounded-lg border border-blush-300/30 flex items-center justify-center text-blush-300 ${glyph} relative"><span class="opacity-85">✦</span></div></div>`;
     }
     function tarotFace(c, cls, animate, rev) {
-      const face = `<div class="${cls} rounded-xl border ${rev ? 'border-violet-300/70 tarot-glow-rev' : 'border-blush-300/60 tarot-glow'} bg-ink-950 flex flex-col items-center justify-between py-2 px-1 text-center ${animate ? 'tarot-in' : ''}"><span class="text-[10px] text-zinc-400">${c.numeral}</span><span class="text-3xl leading-none ${rev ? 'text-violet-300' : 'text-blush-300'}">${c.icon}</span><span class="text-[10px] font-semibold text-white leading-tight">${c.name}</span></div>`;
+      const suitElem = c.suit === 'Major' ? 'Major' : (c.element || c.suit);
+      const face = `<div class="${cls} rounded-xl border ${rev ? 'border-violet-300/75 tarot-glow-rev' : 'border-blush-300/65 tarot-glow'} bg-gradient-to-b from-ink-900 to-ink-950 flex flex-col items-center justify-between py-2 px-1.5 text-center ${animate ? 'tarot-in' : ''}"><div class="w-full flex items-center justify-between text-[8px] text-zinc-400 px-0.5"><span>${c.numeral}</span><span>${suitElem}</span></div><span class="text-2xl sm:text-3xl leading-none ${rev ? 'text-violet-300' : 'text-blush-300'}">${c.icon}</span><div class="space-y-0.5"><div class="text-[9px] sm:text-[10px] font-semibold text-white leading-tight">${c.name}</div></div></div>`;
       return `<div class="flex flex-col items-center gap-1"><div class="${rev ? 'tarot-rev-wrap' : ''}">${face}</div><span class="${rev ? 'tarot-rev-badge' : 'tarot-up-badge'}">${rev ? '↻ Reversed' : 'Upright'}</span></div>`;
     }
     function renderTarot(el) {
       if (!el) return;
-      if (!tarot.order) tarotShuffle();
+      const spread = tarotGetSpread();
+      const slotCount = spread.slots.length;
+      if (!tarot.order || tarot.picks.length !== slotCount) tarotShuffle();
       if (!tarot.seen && el.offsetParent !== null) { tarot.seen = true; tarot.anim = true; }
       const anim = tarot.anim; tarot.anim = false;
-      const todayKey = new Date().toISOString().slice(0, 10);
-      const saved = state.tarotSpread && state.tarotSpread.date === todayKey && state.tarotSpread.indices.length === 3 ? state.tarotSpread.indices : null;
+      const todayKey = getTodayKey();
+      const savedObj = state.tarotSpread && state.tarotSpread.date === todayKey && state.tarotSpread.spreadId === spread.id && state.tarotSpread.indices.length === slotCount ? state.tarotSpread : null;
+      const saved = savedObj ? savedObj.indices : null;
       const revealed = !!saved;
-      const n = [0, 1, 2].filter((i) => tarot.picks[i] != null).length;
+      const n = Array.from({ length: slotCount }, (_, i) => i).filter((i) => tarot.picks[i] != null).length;
       const anyFlip = tarot.flipped.some(Boolean);
       const cardAt = (i) => (revealed ? TAROT_DECK[saved[i]] : tarot.picks[i] != null ? TAROT_DECK[tarot.order[tarot.picks[i]]] : null);
       const isUp = (i) => revealed || tarot.flipped[i];
-      const revAt = (i) => (revealed ? !!((state.tarotSpread.rev || [])[i]) : (tarot.picks[i] != null && tarot.rev ? !!tarot.rev[tarot.order[tarot.picks[i]]] : false));
-      const slots = TAROT_SLOTS.map((label, i) => {
+      const revAt = (i) => (revealed ? !!((savedObj.rev || [])[i]) : (tarot.picks[i] != null && tarot.rev ? !!tarot.rev[tarot.order[tarot.picks[i]]] : false));
+      const cardCls = slotCount >= 5 ? 'w-16 h-28 sm:w-20 sm:h-32' : 'w-20 h-32';
+      const slots = spread.slots.map((label, i) => {
         const c = cardAt(i);
         let inner;
-        if (c && isUp(i)) inner = tarotFace(c, 'w-20 h-32', tarot.justFlipped === i, revAt(i));
-        else if (c) inner = `<button data-tarot-slotcard="${i}" aria-label="${label} card${n === 3 ? '. Click to reveal' : ''}" class="${n === 3 ? 'cursor-pointer hover:-translate-y-1' : 'cursor-grab'} transition-transform select-none [touch-action:none]">${tarotBack('w-20 h-32')}</button>`;
-        else inner = `<div class="w-20 h-32 rounded-xl border border-dashed border-ink-700 flex items-center justify-center text-zinc-600 text-xs">${i + 1}</div>`;
-        return `<div data-tarot-slot="${i}" class="flex flex-col items-center gap-1.5 p-1.5 rounded-2xl ring-blush-300 transition-shadow"><span class="text-[11px] font-medium text-blush-200">${label}</span>${inner}</div>`;
+        if (c && isUp(i)) inner = tarotFace(c, cardCls, tarot.justFlipped === i, revAt(i));
+        else if (c) inner = `<button data-tarot-slotcard="${i}" aria-label="${label} card${n === slotCount ? '. Click to reveal' : ''}" class="${n === slotCount ? 'cursor-pointer hover:-translate-y-1' : 'cursor-grab'} transition-transform select-none [touch-action:none]">${tarotBack(cardCls)}</button>`;
+        else inner = `<div class="${cardCls} rounded-xl border border-dashed border-ink-700 flex items-center justify-center text-zinc-600 text-xs">${i + 1}</div>`;
+        return `<div data-tarot-slot="${i}" class="flex flex-col items-center gap-1.5 p-1.5 rounded-2xl ring-blush-300 transition-shadow"><span class="text-[10px] sm:text-[11px] font-medium text-blush-200 text-center">${label}</span>${inner}</div>`;
       }).join('');
       const fan = tarot.order.map((_, pos) => {
         const picked = tarot.picks.includes(pos);
         const rx = Math.random() * 2 - 1;
         const style = anim ? ` style="--dx:${Math.round(rx * 90)}px;--r:${Math.round(rx * 14)}deg;animation-delay:${(pos % 13) * 35}ms"` : '';
-        return `<button data-tarot-pick="${pos}"${style} ${picked ? 'disabled' : ''} aria-label="Card ${pos + 1}" class="select-none cursor-grab [touch-action:none] transition-transform ${anim ? 'tarot-riffle' : ''} ${picked ? 'opacity-20' : 'hover:-translate-y-1 focus-visible:-translate-y-1'}">${tarotBack('w-8 h-12 sm:w-10 sm:h-16', 'text-xs')}</button>`;
+        return `<button data-tarot-pick="${pos}"${style} ${picked ? 'disabled' : ''} aria-label="Draw card ${pos + 1}" class="select-none cursor-pointer [touch-action:none] transition-transform ${anim ? 'tarot-riffle' : ''} ${picked ? 'opacity-20' : 'hover:-translate-y-1.5 focus-visible:-translate-y-1.5'}">${tarotBack('w-8 h-12 sm:w-10 sm:h-16', 'text-xs')}</button>`;
       }).join('');
-      const keys = ['love', 'emotions', 'growth'];
-      const reading = [0, 1, 2].filter(isUp).map((i) => { const c = cardAt(i); const rv = revAt(i); return `
+      const revealedIndices = Array.from({ length: slotCount }, (_, i) => i).filter(isUp);
+      const reading = revealedIndices.map((i) => { const c = cardAt(i); const rv = revAt(i); return `
         <div class="p-3 rounded-2xl bg-ink-950 border ${rv ? 'border-violet-300/35' : 'border-blush-300/25'} space-y-1">
-          <div class="flex items-center justify-between"><span class="text-[10px] uppercase tracking-wider ${rv ? 'text-violet-300' : 'text-blush-300'} font-semibold">${TAROT_SLOTS[i]}</span><span class="text-xs text-blush-200">${c.icon} ${c.numeral}</span></div>
+          <div class="flex items-center justify-between gap-1"><span class="text-[10px] uppercase tracking-wider ${rv ? 'text-violet-300' : 'text-blush-300'} font-semibold">${spread.slots[i]}</span><span class="text-xs text-blush-200">${c.icon} ${c.numeral}</span></div>
           <div class="text-xs font-semibold text-white flex items-center gap-1.5 flex-wrap">${c.name}<span class="${rv ? 'tarot-rev-badge' : 'tarot-up-badge'}">${rv ? '↻ Reversed' : 'Upright'}</span></div>
-          <p class="text-[11px] text-zinc-300 leading-snug">${tarotMeaning(c, keys[i], rv)}</p>
+          ${c.keywords ? `<div class="text-[10px] text-blush-200/80 italic">${escapeHtml(c.keywords)}</div>` : ''}
+          <p class="text-[11px] text-zinc-300 leading-snug">${tarotMeaning(c, spread.slots[i], rv)}</p>
         </div>`; }).join('');
+      const allRevealed = revealed || tarot.flipped.every(Boolean);
+      const synthHtml = allRevealed ? (() => {
+        const cards = Array.from({ length: slotCount }, (_, i) => cardAt(i)).filter(Boolean);
+        const revs = Array.from({ length: slotCount }, (_, i) => revAt(i));
+        const q = (savedObj && savedObj.question) || tarot.question || '';
+        return `<div class="p-3.5 rounded-2xl bg-blush-300/10 border border-blush-300/30 space-y-1">
+          <div class="text-[10px] uppercase tracking-wider text-blush-200 font-semibold">✦ Reading Synthesis</div>
+          <p class="text-xs text-zinc-200 leading-relaxed">${escapeHtml(tarotSynthesis(cards, revs, q, spread))}</p>
+        </div>`;
+      })() : '';
       const btn = 'px-3 py-1.5 rounded-xl text-[11px] font-semibold transition-colors';
       const action = revealed
-        ? `<button id="btn-reset-tarot" class="${btn} bg-blush-300 hover:bg-blush-200 text-ink-950">Shuffle &amp; redraw</button>`
-        : `<button data-tarot-act="shuffle" class="${btn} bg-ink-950 border border-ink-700 text-zinc-300 hover:border-blush-300/40">Shuffle</button>`;
-      const status = revealed ? 'Your Love, Emotions &amp; Growth reading'
-        : n < 3 ? `The deck is shuffled. Drag 3 cards into the slots (${n}/3 placed)`
-        : `Click each card to reveal it (${tarot.flipped.filter(Boolean).length}/3 revealed)`;
-      const hint = n < 3 ? 'Drag a card from the deck up into a slot. Some cards may land reversed (↻), just like a real spread.' : !anyFlip ? 'Click your cards one by one to reveal them.' : 'Click the remaining cards to reveal them.';
+        ? `<button id="btn-reset-tarot" class="${btn} bg-blush-300 hover:bg-blush-200 text-ink-950">New Reading</button>`
+        : `<div class="flex items-center gap-1.5">
+             <button data-tarot-act="cut" class="${btn} bg-ink-950 border border-ink-700 text-zinc-300 hover:border-blush-300/40">Cut Deck</button>
+             <button data-tarot-act="shuffle" class="${btn} bg-ink-950 border border-ink-700 text-zinc-300 hover:border-blush-300/40">Shuffle</button>
+           </div>`;
+      const status = revealed ? `${spread.label} reading`
+        : n < slotCount ? `Tap or drag ${slotCount} cards into the slots (${n}/${slotCount} drawn)`
+        : `Tap each card to reveal it (${tarot.flipped.filter(Boolean).length}/${slotCount} revealed)`;
+      const hint = n < slotCount ? 'Tap any card in the 78-card fan (or drag it) to draw. Cards can land upright or reversed (↻).' : !anyFlip ? 'Tap your drawn cards one by one to reveal your reading.' : 'Tap the remaining cards to reveal them.';
       el.innerHTML = `
         <div class="flex items-center justify-between gap-3 flex-wrap">
           <div>
-            <h3 class="text-sm font-semibold text-white">Full 78-Card Tarot Spread</h3>
+            <h3 class="text-sm font-semibold text-white">Authentic 78-Card Tarot Reading</h3>
             <p class="text-[11px] text-zinc-400">${status}</p>
           </div>
           ${action}
         </div>
-        <div class="flex justify-center gap-4 py-1">${slots}</div>
-        ${reading ? `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">${reading}</div>` : ''}
+        <div class="flex flex-col sm:flex-row gap-2">
+          <select id="tarot-spread-select" class="bg-ink-950 border border-ink-700/80 rounded-xl px-3 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-blush-300/60">
+            ${Object.values(TAROT_SPREADS).map((sp) => `<option value="${sp.id}" ${sp.id === spread.id ? 'selected' : ''}>${sp.label}</option>`).join('')}
+          </select>
+          <input id="tarot-question-input" type="text" maxlength="100" value="${escapeHtml(tarot.question || '')}" placeholder="Focus on a question or intention (optional)..." class="flex-1 bg-ink-950 border border-ink-700/80 rounded-xl px-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-blush-300/60" />
+        </div>
+        <div class="flex justify-center flex-wrap gap-2 sm:gap-4 py-1">${slots}</div>
+        ${reading ? `<div class="grid grid-cols-1 sm:grid-cols-${slotCount === 1 ? '1' : slotCount >= 5 ? '3' : '3'} gap-2 pt-1">${reading}</div>` : ''}
+        ${synthHtml}
         ${revealed ? '' : `${anyFlip ? '' : `<div id="tarot-fan" class="flex flex-wrap justify-center gap-1 sm:gap-1.5 pt-2" aria-label="Shuffled face-down tarot deck, 78 cards">${fan}</div>`}<p class="text-[11px] text-zinc-500 text-center">${hint}</p>`}
       `;
     }
@@ -5862,32 +6630,60 @@
     }
     document.addEventListener('pointerup', (e) => tarotEndDrag(e, false));
     document.addEventListener('pointercancel', (e) => tarotEndDrag(e, true));
+    document.addEventListener('change', (e) => {
+      if (e.target && e.target.id === 'tarot-spread-select') {
+        tarot.spreadId = e.target.value;
+        tarotShuffle();
+        renderTarot(document.getElementById('cosmic-tarot-card'));
+      }
+    });
+    document.addEventListener('input', (e) => {
+      if (e.target && e.target.id === 'tarot-question-input') {
+        tarot.question = e.target.value;
+      }
+    });
     function handleTarotClick(e) {
       const el = document.getElementById('cosmic-tarot-card');
       const pick = e.target.closest('[data-tarot-pick]');
       if (pick) {
-        // Dragging is the way to choose. A keyboard press (detail 0) fills the next empty slot.
+        if (tarot.justDragged) return true;
         const p = Number(pick.dataset.tarotPick);
-        if (e.detail === 0 && !tarot.picks.includes(p)) { const s = [0, 1, 2].find((k) => tarot.picks[k] == null); if (s != null) { tarot.picks[s] = p; renderTarot(el); } }
+        const slotCount = tarotGetSpread().slots.length;
+        if (!tarot.picks.includes(p)) {
+          const s = Array.from({ length: slotCount }, (_, k) => k).find((k) => tarot.picks[k] == null);
+          if (s != null) { tarot.picks[s] = p; renderTarot(el); }
+        }
         return true;
       }
       const sc = e.target.closest('[data-tarot-slotcard]');
       if (sc) {
         if (tarot.justDragged) return true;
         const i = Number(sc.dataset.tarotSlotcard);
-        const full = [0, 1, 2].every((k) => tarot.picks[k] != null);
+        const slotCount = tarotGetSpread().slots.length;
+        const full = Array.from({ length: slotCount }, (_, k) => k).every((k) => tarot.picks[k] != null);
         if (full) {
           tarot.flipped[i] = true; tarot.justFlipped = i;
           if (tarot.flipped.every(Boolean)) {
-            state.tarotSpread = { date: new Date().toISOString().slice(0, 10), indices: [0, 1, 2].map((k) => tarot.order[tarot.picks[k]]), rev: [0, 1, 2].map((k) => !!tarot.rev[tarot.order[tarot.picks[k]]]) };
+            state.tarotSpread = {
+              date: getTodayKey(),
+              spreadId: tarot.spreadId,
+              question: tarot.question || '',
+              indices: Array.from({ length: slotCount }, (_, k) => tarot.order[tarot.picks[k]]),
+              rev: Array.from({ length: slotCount }, (_, k) => !!tarot.rev[tarot.order[tarot.picks[k]]]),
+            };
             saveState();
           }
           renderTarot(el);
-        } else if (e.detail === 0) { tarot.picks[i] = null; renderTarot(el); }
+        } else { tarot.picks[i] = null; renderTarot(el); }
         return true;
       }
       const act = e.target.closest('[data-tarot-act]');
-      if (act) { if (act.dataset.tarotAct === 'shuffle') tarotShuffle(); renderTarot(el); return true; }
+      if (act) {
+        if (act.dataset.tarotAct === 'shuffle') tarotShuffle();
+        else if (act.dataset.tarotAct === 'cut') { tarotCutDeck(); showToast('Deck cut ✨'); }
+        renderTarot(el);
+        return true;
+      }
       if (e.target.closest('#btn-reset-tarot')) { state.tarotSpread = null; saveState(); tarotShuffle(); renderTarot(el); return true; }
       return false;
     }
@@ -6895,8 +7691,45 @@
       }
     });
 
-    // ==================== CHIBI & FEATURED PHOTOS ====================
-    const CHIBI_DEFAULT = { style: 'cat', color: '#F7B2C9', skin: '#FFF5F8', expr: 'happy', mouth: 'smile', blush: 'auto', freckles: false, acc: 'sakura', outfit: 'tee', outfitColor: null, bg: 'none', idle: 'float' };
+    // ==================== CHIBI EMOTES, DAILY GACHA & FEATURED PHOTOS ====================
+    const CHIBI_DEFAULT = { style: 'cat', color: '#F7B2C9', skin: '#FFF5F8', expr: 'happy', mouth: 'smile', blush: 'auto', freckles: false, acc: 'sakura', outfit: 'tee', outfitColor: null, bg: 'none', idle: 'float', pose: 'wave', gachaId: null, rarity: null };
+    const CHIBI_POSES = [
+      ['stand', 'Classic', '🧸'],
+      ['wave', 'Wave', '👋'],
+      ['peace', 'Peace', '✌️'],
+      ['heart', 'Heart Hands', '🫶'],
+      ['cheer', 'Cheer', '🙌'],
+      ['shy', 'Shy Peek', '🥺'],
+      ['hug', 'Open Hug', '🤗'],
+      ['magic', 'Star Wand', '✨'],
+      ['sleepy', 'Cozy Nap', '💤'],
+      ['dance', 'Idol Pose', '💃'],
+    ];
+    const GACHA_RARITIES = {
+      normal:    { key: 'normal',    label: 'Normal',    stars: 1, starsText: '★',     weight: 50, textCls: 'text-zinc-300',    badgeCls: 'text-zinc-200 border-zinc-500/50 bg-zinc-800/80' },
+      rare:      { key: 'rare',      label: 'Rare',      stars: 2, starsText: '★★',    weight: 28, textCls: 'text-sky-300',     badgeCls: 'text-sky-300 border-sky-400/50 bg-sky-500/15' },
+      elite:     { key: 'elite',     label: 'Elite',     stars: 3, starsText: '★★★',   weight: 13, textCls: 'text-violet-300',  badgeCls: 'text-violet-300 border-violet-400/50 bg-violet-500/15' },
+      epic:      { key: 'epic',      label: 'Epic',      stars: 4, starsText: '★★★★',  weight: 6,  textCls: 'text-fuchsia-300', badgeCls: 'text-fuchsia-300 border-fuchsia-400/60 bg-fuchsia-500/15' },
+      legendary: { key: 'legendary', label: 'Legendary', stars: 5, starsText: '★★★★★', weight: 3,  textCls: 'text-amber-300',   badgeCls: 'text-amber-300 border-amber-400/70 bg-amber-500/20' },
+    };
+    const LIMITED_CHIBIS = [
+      { id: 'gc_mochi',     name: 'Mochi Cat',       rarity: 'normal',    cfg: { style: 'cat', color: '#FDE8EF', skin: '#FFF5F8', expr: 'happy', mouth: 'cat', acc: 'sakura', outfit: 'tee', outfitColor: '#F7B2C9', bg: 'none', pose: 'wave' } },
+      { id: 'gc_sleepy',    name: 'Sleepy Bear',     rarity: 'normal',    cfg: { style: 'bear', color: '#FDBA9B', skin: '#FFE4D1', expr: 'sleepy', mouth: 'tiny', acc: 'none', outfit: 'hoodie', outfitColor: '#A5D8F3', bg: 'clouds', pose: 'sleepy' } },
+      { id: 'gc_sprout',    name: 'Sproutling',      rarity: 'normal',    cfg: { style: 'sprout', color: '#A7E3C8', skin: '#FFF5F8', expr: 'cheer', mouth: 'smile', acc: 'flowers', outfit: 'tee', outfitColor: '#A7E3C8', bg: 'petals', pose: 'cheer' } },
+      { id: 'gc_strawbun',  name: 'Berry Bunny',     rarity: 'rare',      cfg: { style: 'bunny', color: '#F28BAE', skin: '#FFF5F8', expr: 'sparkle', mouth: 'cat', acc: 'bow', outfit: 'dress', outfitColor: '#E56994', bg: 'hearts', pose: 'heart' } },
+      { id: 'gc_matchafox', name: 'Matcha Fox',      rarity: 'rare',      cfg: { style: 'fox', color: '#A7E3C8', skin: '#FFE4D1', expr: 'wink', mouth: 'cat', acc: 'beret', outfit: 'sailor', outfitColor: '#09090B', bg: 'petals', pose: 'peace' } },
+      { id: 'gc_starbob',   name: 'Starlight Bob',   rarity: 'rare',      cfg: { style: 'bob', color: '#B4B8F8', skin: '#FFF5F8', expr: 'star', mouth: 'open', acc: 'headphones', outfit: 'hoodie', outfitColor: '#D8B4FE', bg: 'stars', pose: 'dance' } },
+      { id: 'gc_witch',     name: 'Moonlit Witch',   rarity: 'elite',     cfg: { style: 'twintails', color: '#D8B4FE', skin: '#FFF5F8', expr: 'wink', mouth: 'cat', acc: 'star', outfit: 'cape', outfitColor: '#2A2A34', bg: 'moon', pose: 'magic' } },
+      { id: 'gc_idol',      name: 'Sakura Idol',     rarity: 'elite',     cfg: { style: 'buns', color: '#F7B2C9', skin: '#FFF5F8', expr: 'heart', mouth: 'open', acc: 'headband', outfit: 'dress', outfitColor: '#F28BAE', bg: 'sparkle', pose: 'dance' } },
+      { id: 'gc_kitsune',   name: 'Cyber Kitsune',   rarity: 'elite',     cfg: { style: 'fox', color: '#A5D8F3', skin: '#FFF5F8', expr: 'surprised', mouth: 'tiny', acc: 'sunglasses', outfit: 'kimono', outfitColor: '#09090B', bg: 'stars', pose: 'peace' } },
+      { id: 'gc_seraph',    name: 'Celestial Seraph',rarity: 'epic',      cfg: { style: 'ponytail', color: '#FDE8EF', skin: '#FFF5F8', expr: 'sparkle', mouth: 'smile', acc: 'halo', outfit: 'dress', outfitColor: '#FFFFFF', bg: 'clouds', pose: 'hug' } },
+      { id: 'gc_vamp',      name: 'Velvet Vampire',  rarity: 'epic',      cfg: { style: 'horns', color: '#2A2A34', skin: '#FFF5F8', expr: 'shy', mouth: 'cat', acc: 'glasses', outfit: 'cape', outfitColor: '#E56994', bg: 'moon', pose: 'shy' } },
+      { id: 'gc_mermaid',   name: 'Crystal Mermaid', rarity: 'epic',      cfg: { style: 'twintails', color: '#A5D8F3', skin: '#FFE4D1', expr: 'heart', mouth: 'smile', acc: 'flowers', outfit: 'dress', outfitColor: '#A7E3C8', bg: 'sparkle', pose: 'heart' } },
+      { id: 'gc_empress',   name: 'Astral Empress',  rarity: 'legendary', cfg: { style: 'twintails', color: '#F5D08A', skin: '#FFF5F8', expr: 'star', mouth: 'smile', acc: 'crown', outfit: 'kimono', outfitColor: '#D8B4FE', bg: 'moon', pose: 'magic' } },
+      { id: 'gc_goddess',   name: 'Sakura Goddess',  rarity: 'legendary', cfg: { style: 'fox', color: '#F7B2C9', skin: '#FFF5F8', expr: 'heart', mouth: 'cat', acc: 'halo', outfit: 'kimono', outfitColor: '#F28BAE', bg: 'petals', pose: 'cheer' } },
+      { id: 'gc_princess',  name: 'Cosmic Princess', rarity: 'legendary', cfg: { style: 'buns', color: '#D8B4FE', skin: '#FFF5F8', expr: 'sparkle', mouth: 'open', acc: 'crown', outfit: 'cape', outfitColor: '#FDE68A', bg: 'sparkle', pose: 'wave' } },
+    ];
+
     const chibiStar = (x, y, r) => { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5; const rr = i % 2 ? r * 0.45 : r; p.push((x + rr * Math.cos(a)).toFixed(1) + ',' + (y + rr * Math.sin(a)).toFixed(1)); } return p.join(' '); };
     const chibiHeart = (x, y, s = 1) => `M${x} ${y + 3.2 * s}C${x - 7 * s} ${y - 1 * s} ${x - 4 * s} ${y - 7 * s} ${x} ${y - 3 * s}C${x + 4 * s} ${y - 7 * s} ${x + 7 * s} ${y - 1 * s} ${x} ${y + 3.2 * s}Z`;
     function renderChibiSvg(cfg, size = 'w-20 h-20') {
@@ -6932,7 +7765,20 @@
         sailor: `<rect x="34" y="69" width="32" height="20" rx="10" fill="${oc}"/><path d="M38 70L50 81L62 70L58 69L50 75L42 69Z" fill="#FFFFFF"/><circle cx="50" cy="80" r="2.2" fill="#E56994"/>`,
         kimono: `<rect x="34" y="69" width="32" height="20" rx="10" fill="${oc}"/><path d="M40 69L50 87L60 69" stroke="#FFFFFF" stroke-width="2.6" fill="none"/><rect x="34" y="80" width="32" height="5" rx="2" fill="#FDE68A"/>`,
       }[c.outfit] || '';
-      const limbs = `<ellipse cx="31" cy="79" rx="4" ry="3.2" fill="${sk}"/><ellipse cx="69" cy="79" rx="4" ry="3.2" fill="${sk}"/><ellipse cx="43" cy="92" rx="5.5" ry="3" fill="${sk}"/><ellipse cx="57" cy="92" rx="5.5" ry="3" fill="${sk}"/>`;
+      const feet = `<ellipse cx="43" cy="92" rx="5.5" ry="3" fill="${sk}"/><ellipse cx="57" cy="92" rx="5.5" ry="3" fill="${sk}"/>`;
+      const poseHands = {
+        stand: `<ellipse cx="31" cy="79" rx="4" ry="3.2" fill="${sk}"/><ellipse cx="69" cy="79" rx="4" ry="3.2" fill="${sk}"/>`,
+        wave: `<ellipse cx="31" cy="79" rx="4" ry="3.2" fill="${sk}"/><g class="chibi-wave-arm"><path d="M66 74L79 58" stroke="${oc}" stroke-width="5.5" stroke-linecap="round"/><circle cx="80" cy="56" r="4.2" fill="${sk}"/></g>`,
+        peace: `<ellipse cx="31" cy="79" rx="4" ry="3.2" fill="${sk}"/><path d="M66 74L76 63" stroke="${oc}" stroke-width="5" stroke-linecap="round"/><circle cx="77" cy="61" r="3.8" fill="${sk}"/><path d="M75 58L73 51M78 58L82 51" stroke="${sk}" stroke-width="2" stroke-linecap="round"/>`,
+        heart: `<path d="M35 76L44 71M65 76L56 71" stroke="${oc}" stroke-width="4.5" stroke-linecap="round"/><circle cx="45" cy="71" r="3.4" fill="${sk}"/><circle cx="55" cy="71" r="3.4" fill="${sk}"/><path d="${chibiHeart(50, 66, 0.9)}" fill="#F28BAE"/>`,
+        cheer: `<path d="M34 74L22 57M66 74L78 57" stroke="${oc}" stroke-width="5.2" stroke-linecap="round"/><circle cx="21" cy="55" r="4" fill="${sk}"/><circle cx="79" cy="55" r="4" fill="${sk}"/>`,
+        shy: `<ellipse cx="38" cy="67" rx="3.8" ry="3" fill="${sk}"/><ellipse cx="62" cy="67" rx="3.8" ry="3" fill="${sk}"/>`,
+        hug: `<path d="M34 76L19 72M66 76L81 72" stroke="${oc}" stroke-width="5" stroke-linecap="round"/><circle cx="18" cy="72" r="4" fill="${sk}"/><circle cx="82" cy="72" r="4" fill="${sk}"/>`,
+        magic: `<ellipse cx="31" cy="79" rx="4" ry="3.2" fill="${sk}"/><path d="M66 74L78 65" stroke="${oc}" stroke-width="5" stroke-linecap="round"/><circle cx="79" cy="64" r="3.8" fill="${sk}"/><path d="M79 64L88 46" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round"/><polygon points="${chibiStar(89, 43, 5.5)}" fill="#fde68a" stroke="${ink}" stroke-width="0.9"/>`,
+        sleepy: `<ellipse cx="35" cy="80" rx="4.2" ry="3.2" fill="${sk}"/><ellipse cx="65" cy="80" rx="4.2" ry="3.2" fill="${sk}"/><text x="74" y="34" font-size="9" font-weight="bold" fill="#c4b5fd">zZ</text>`,
+        dance: `<path d="M34 74L23 60" stroke="${oc}" stroke-width="5" stroke-linecap="round"/><circle cx="22" cy="58" r="3.8" fill="${sk}"/><ellipse cx="68" cy="79" rx="4" ry="3.2" fill="${sk}"/><text x="77" y="42" font-size="11" fill="#F7B2C9">♪</text>`,
+      }[c.pose] || `<ellipse cx="31" cy="79" rx="4" ry="3.2" fill="${sk}"/><ellipse cx="69" cy="79" rx="4" ry="3.2" fill="${sk}"/>`;
+      const limbs = feet + poseHands;
       const arc = (x, up) => `<path d="M${x - 5} ${up ? 51 : 49}Q${x} ${up ? 45 : 53} ${x + 5} ${up ? 51 : 49}" stroke="${ink}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
       const dot = (x, r, y = 49, hl = false) => `<circle class="chibi-eye" cx="${x}" cy="${y}" r="${r}" fill="${ink}"/>${hl ? `<circle cx="${x + 1.5}" cy="${y - 1.6}" r="1.4" fill="#fff"/>` : ''}`;
       const eyes = {
@@ -7005,6 +7851,10 @@
     const CHIBI_SKIN = ['#FFF5F8', '#FFE4D1', '#F5CBA7', '#D9A57B', '#A9714B', '#6F4A32'];
     const CHIBI_OUTFIT = ['#09090B', '#FFFFFF', '#F28BAE', '#A5D8F3', '#A7E3C8', '#D8B4FE', '#FDE68A', '#E56994'];
     const CHIBI_TABS = [
+      { id: 'pose', label: 'Pose', groups: [
+        { k: 'pose', label: 'Emote Pose', opts: CHIBI_POSES.map(([v, l, em]) => [v, `${em} ${l}`]) },
+        { k: 'idle', label: 'Movement', opts: [['float', 'Float'], ['bounce', 'Bounce'], ['sway', 'Sway'], ['still', 'Still']] },
+      ] },
       { id: 'style', label: 'Hair', groups: [
         { k: 'style', label: 'Hair & ears', opts: [['cat', 'Cat ears'], ['bunny', 'Bunny'], ['bear', 'Bear'], ['fox', 'Fox'], ['twintails', 'Twin tails'], ['buns', 'Buns'], ['ponytail', 'Ponytail'], ['bob', 'Bob'], ['sprout', 'Sprout'], ['horns', 'Little horns'], ['none', 'Plain']] },
         { k: 'color', label: 'Hair color', colors: CHIBI_HAIR, custom: true },
@@ -7023,18 +7873,17 @@
       { id: 'extras', label: 'Extras', groups: [
         { k: 'acc', label: 'Accessory', opts: [['none', 'None'], ['sakura', 'Sakura clip'], ['bow', 'Bow'], ['headphones', 'Headphones'], ['glasses', 'Glasses'], ['sunglasses', 'Sunglasses'], ['crown', 'Crown'], ['halo', 'Halo'], ['star', 'Star clip'], ['flowers', 'Flowers'], ['headband', 'Headband'], ['beret', 'Beret']] },
         { k: 'bg', label: 'Backdrop', opts: [['none', 'None'], ['stars', 'Stars'], ['hearts', 'Hearts'], ['petals', 'Petals'], ['moon', 'Moon'], ['sparkle', 'Sparkles'], ['clouds', 'Clouds']] },
-        { k: 'idle', label: 'Movement', opts: [['float', 'Float'], ['bounce', 'Bounce'], ['sway', 'Sway'], ['still', 'Still']] },
       ] },
     ];
     let chibiDraft = null;
-    let chibiTab = 'style';
+    let chibiTab = 'pose';
     function chibiCur(k) { const v = chibiDraft[k]; return k === 'freckles' ? (v ? 'on' : 'off') : k === 'outfitColor' ? (v || 'match') : String(v); }
     function chibiRenderModal(full = true) {
       document.getElementById('chibi-modal-preview').innerHTML = renderChibiSvg(chibiDraft, 'w-32 h-32');
       if (!full) return;
       document.getElementById('chibi-tabs').innerHTML = CHIBI_TABS.map((t) => `<button data-chibi-tab="${t.id}" class="flex-1 px-2 py-1.5 rounded-xl text-[11px] font-medium border ${t.id === chibiTab ? 'bg-blush-300 text-ink-950 border-blush-300' : 'bg-ink-950 border-ink-800 text-zinc-400 hover:text-blush-200'}">${t.label}</button>`).join('');
       const chip = (k, v, label) => `<button data-chibi-set="${k}" data-val="${v}" class="px-2.5 py-1 rounded-lg text-[11px] border transition-colors ${chibiCur(k) === v ? 'bg-blush-300 text-ink-950 border-blush-300 font-semibold' : 'bg-ink-950 border-ink-800 text-zinc-300 hover:border-blush-300/40'}">${label}</button>`;
-      const tab = CHIBI_TABS.find((t) => t.id === chibiTab);
+      const tab = CHIBI_TABS.find((t) => t.id === chibiTab) || CHIBI_TABS[0];
       document.getElementById('chibi-controls').innerHTML = tab.groups.map((g) => `
         <div>
           <div class="text-[10px] text-zinc-400 mb-1.5">${g.label}</div>
@@ -7048,7 +7897,7 @@
     }
     function chibiOpen() {
       chibiDraft = { ...CHIBI_DEFAULT, ...(state.myProfile.chibi || {}) };
-      chibiTab = 'style';
+      chibiTab = 'pose';
       chibiRenderModal();
       document.getElementById('chibi-modal').classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
@@ -7078,7 +7927,7 @@
       const c = e.target.closest('[data-chibi-custom]');
       if (c) { chibiDraft[c.dataset.chibiCustom] = c.value; chibiRenderModal(false); }
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') chibiClose(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { chibiClose(); gachaClose(); } });
     document.getElementById('btn-close-chibi').addEventListener('click', chibiClose);
     document.getElementById('btn-save-chibi').addEventListener('click', () => {
       state.myProfile.chibi = { ...chibiDraft };
@@ -7089,6 +7938,117 @@
       showToast('Chibi display updated');
     });
 
+    // ==================== DAILY CHIBI GACHA LOGIC ====================
+    let lastGachaResult = null;
+    function rollGachaRarity() {
+      const total = Object.values(GACHA_RARITIES).reduce((s, r) => s + r.weight, 0);
+      let roll = Math.random() * total;
+      for (const r of Object.values(GACHA_RARITIES)) {
+        roll -= r.weight;
+        if (roll <= 0) return r.key;
+      }
+      return 'normal';
+    }
+    function renderGachaModal() {
+      const gState = state.chibiGacha || { lastPullDate: null, collection: {}, equippedId: null, totalPulls: 0 };
+      const todayKey = getTodayKey();
+      const canPull = gState.lastPullDate !== todayKey;
+      const pullBtn = document.getElementById('btn-gacha-pull');
+      const statusEl = document.getElementById('gacha-daily-status');
+      const stageEl = document.getElementById('gacha-stage');
+      const gridEl = document.getElementById('gacha-collection-grid');
+      const countEl = document.getElementById('gacha-collection-count');
+
+      if (pullBtn) {
+        pullBtn.disabled = !canPull;
+        pullBtn.textContent = canPull ? '✨ Pull Daily Gacha (1/1)' : 'Daily Pull Used (0/1)';
+      }
+      if (statusEl) {
+        statusEl.textContent = canPull ? '1 free pull available today!' : 'Come back tomorrow for your next daily pull';
+      }
+
+      if (stageEl) {
+        if (lastGachaResult) {
+          const { item, isDup, count } = lastGachaResult;
+          const rMeta = GACHA_RARITIES[item.rarity];
+          stageEl.innerHTML = `
+            <div class="gacha-pop flex flex-col items-center gap-1.5">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full border ${rMeta.badgeCls} text-[11px] font-bold">${rMeta.starsText} ${rMeta.label}</span>
+                ${isDup ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[10px] font-semibold">Duplicate ×${count}</span>` : `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[10px] font-semibold">NEW!</span>`}
+              </div>
+              ${renderChibiSvg(item.cfg, 'w-24 h-24')}
+              <div class="text-sm font-semibold text-white">${escapeHtml(item.name)}</div>
+              <button type="button" data-equip-gacha="${item.id}" class="px-3 py-1 rounded-xl bg-blush-300 hover:bg-blush-200 text-ink-950 text-[11px] font-semibold">Display on Profile &amp; Customize</button>
+            </div>
+          `;
+        } else {
+          stageEl.innerHTML = `
+            <div class="text-3xl">🎁</div>
+            <div class="text-xs font-medium text-white">${canPull ? 'Ready to summon a Limited Chibi!' : 'Today’s daily summon is complete.'}</div>
+            <p class="text-[11px] text-zinc-400 max-w-xs">Pull once per day for Normal (★), Rare (★★), Elite (★★★), Epic (★★★★), or Legendary (★★★★★) chibis. Duplicates level up your collection!</p>
+          `;
+        }
+      }
+
+      const ownedKeys = Object.keys(gState.collection || {});
+      if (countEl) countEl.textContent = `${ownedKeys.length} / ${LIMITED_CHIBIS.length} unlocked`;
+      if (gridEl) {
+        gridEl.innerHTML = LIMITED_CHIBIS.map((item) => {
+          const owned = (gState.collection || {})[item.id];
+          const rMeta = GACHA_RARITIES[item.rarity];
+          const equipped = state.myProfile.chibi && state.myProfile.chibi.gachaId === item.id;
+          return `
+            <button type="button" ${owned ? `data-equip-gacha="${item.id}"` : 'disabled'} class="p-2 rounded-xl border text-center flex flex-col items-center gap-1 transition-all ${
+              !owned ? 'border-ink-800/70 bg-ink-950/40 opacity-40 cursor-not-allowed' :
+              equipped ? 'border-blush-300 bg-blush-300/15' : 'border-ink-800 bg-ink-950 hover:border-blush-300/50'
+            }">
+              ${renderChibiSvg({ ...item.cfg, idle: 'still' }, 'w-12 h-12')}
+              <div class="text-[9px] font-medium text-white truncate w-full">${owned ? escapeHtml(item.name) : '???'}</div>
+              <div class="text-[8px] font-bold ${rMeta.textCls}">${rMeta.starsText}${owned && owned.count > 1 ? ` ×${owned.count}` : ''}</div>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+    function gachaOpen() {
+      renderGachaModal();
+      document.getElementById('chibi-gacha-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function gachaClose() {
+      const m = document.getElementById('chibi-gacha-modal');
+      if (m) m.classList.add('hidden');
+    }
+    document.getElementById('btn-close-gacha').addEventListener('click', gachaClose);
+    document.getElementById('chibi-gacha-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'chibi-gacha-modal') gachaClose();
+    });
+    document.getElementById('btn-gacha-pull').addEventListener('click', () => {
+      if (!state.chibiGacha) state.chibiGacha = { lastPullDate: null, collection: {}, equippedId: null, totalPulls: 0 };
+      const todayKey = getTodayKey();
+      if (state.chibiGacha.lastPullDate === todayKey) {
+        showToast('You already used today’s gacha pull! Come back tomorrow.');
+        return;
+      }
+      const rarity = rollGachaRarity();
+      const pool = LIMITED_CHIBIS.filter((c) => c.rarity === rarity);
+      const item = pool[Math.floor(Math.random() * pool.length)] || LIMITED_CHIBIS[0];
+      const existing = state.chibiGacha.collection[item.id];
+      const isDup = Boolean(existing);
+      const nextCount = existing ? (existing.count + 1) : 1;
+      state.chibiGacha.collection[item.id] = { count: nextCount, obtainedAt: Date.now() };
+      state.chibiGacha.lastPullDate = todayKey;
+      state.chibiGacha.totalPulls = (state.chibiGacha.totalPulls || 0) + 1;
+      lastGachaResult = { item, isDup, count: nextCount };
+      saveState();
+      renderGachaModal();
+      renderProfileView();
+      if (window.lucide) lucide.createIcons();
+      const rm = GACHA_RARITIES[item.rarity];
+      showToast(isDup ? `Duplicate ${item.name} (${rm.starsText}) ×${nextCount}!` : `Unlocked ${item.name} (${rm.starsText})!`);
+    });
+
     document.addEventListener('click', (e) => {
       const featBtn = e.target.closest('[data-edit-featured]');
       if (featBtn) {
@@ -7097,6 +8057,43 @@
         return;
       }
       if (e.target.closest('#btn-open-chibi')) { chibiOpen(); return; }
+      if (e.target.closest('#btn-open-gacha')) { gachaOpen(); return; }
+      if (e.target.closest('#btn-tray-open-chibi')) { chibiOpen(); return; }
+      const quickPoseBtn = e.target.closest('[data-quick-chibi-pose]');
+      if (quickPoseBtn) {
+        state.myProfile.chibi = { ...CHIBI_DEFAULT, ...(state.myProfile.chibi || {}), pose: quickPoseBtn.dataset.quickChibiPose };
+        saveState();
+        renderProfileView();
+        if (window.lucide) lucide.createIcons();
+        showToast(`Chibi pose: ${quickPoseBtn.dataset.quickChibiPose}`);
+        return;
+      }
+      const equipBtn = e.target.closest('[data-equip-gacha]');
+      if (equipBtn) {
+        const gid = equipBtn.dataset.equipGacha;
+        const item = LIMITED_CHIBIS.find((x) => x.id === gid);
+        if (item) {
+          state.myProfile.chibi = { ...CHIBI_DEFAULT, ...item.cfg, gachaId: item.id, rarity: item.rarity };
+          if (!state.chibiGacha) state.chibiGacha = { lastPullDate: null, collection: {}, equippedId: null, totalPulls: 0 };
+          state.chibiGacha.equippedId = gid;
+          saveState();
+          gachaClose();
+          renderProfileView();
+          if (window.lucide) lucide.createIcons();
+          showToast(`Equipped ${item.name} (${GACHA_RARITIES[item.rarity].starsText}) — tap Customize to style!`);
+        }
+        return;
+      }
+      const emoteBtn = e.target.closest('[data-pick-chibi-emote]');
+      if (emoteBtn) {
+        const poseId = emoteBtn.dataset.pickChibiEmote;
+        const pMeta = CHIBI_POSES.find((x) => x[0] === poseId) || CHIBI_POSES[0];
+        const cfg = { ...CHIBI_DEFAULT, ...(state.myProfile.chibi || {}), pose: poseId };
+        sendMessage({ type: 'chibi_emote', chibi: cfg, poseLabel: `${pMeta[2]} ${pMeta[1]}` });
+        document.getElementById('chat-tray').classList.add('hidden');
+        currentTrayMode = null;
+        return;
+      }
     });
 
     // --- Supabase Integration ---
@@ -7639,6 +8636,22 @@
         for (const row of data) {
           const otherId = row.sender_id === sbUserId ? row.receiver_id : row.sender_id;
           const isIncoming = row.sender_id !== sbUserId;
+          if (row.msg_type === 'theme_sync') {
+            try {
+              const tp = JSON.parse(row.content);
+              if (tp && tp.theme && VALID_CHAT_THEMES.includes(tp.theme)) {
+                const ts = new Date(row.created_at).getTime();
+                const cur = state.chatPrefs && state.chatPrefs[otherId];
+                if (!cur || ts >= (cur.updatedAt || 0)) {
+                  state.chatPrefs = state.chatPrefs || {};
+                  state.chatPrefs[otherId] = { ...(cur || {}), theme: tp.theme, updatedBy: tp.updatedBy || 'Partner', updatedAt: ts };
+                  writeSharedChatTheme(otherId, tp.theme, tp.updatedBy || 'Partner');
+                  changed = true;
+                }
+              }
+            } catch {}
+            continue;
+          }
           if (row.msg_type === 'anon') {
             let parsed = {};
             try { parsed = JSON.parse(row.content); } catch { parsed = { text: row.content }; }
@@ -7743,6 +8756,7 @@
                 toMarkSeen.push(row.id);
               } else {
                 state.unread[otherId] = (state.unread[otherId] || 0) + 1;
+                if (state.activeTab !== 'chat') state.chatNavSeen = false;
                 if (rowStatus === 'sent') {
                   toMarkDelivered.push(row.id);
                   msgObj.status = 'delivered';
@@ -8031,5 +9045,36 @@
       renderTray('emoji');
     }, true);
   </script>
+<style>
+#header-customizer-modal{padding:8px}
+#header-customizer-modal>div{display:flex;flex-direction:column;height:94vh;height:94dvh;max-height:760px;overflow:hidden;padding:14px}
+#header-customizer-modal>div>*{flex-shrink:0;margin:0 0 10px}
+#header-customizer-modal #hc-scroll{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+#hc-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#hc-tabs button{padding:8px 2px;border-radius:12px;font-size:11px;font-weight:600;border:1px solid #ffffff1f;color:#d4d4d8}
+#hc-tabs button[aria-selected=true]{background:#F7B2C9;color:#1a1016}
+#hc-scroll>*{margin-bottom:10px}#hc-scroll>[hidden]{display:none}
+.hc-thumb .cf,.hc-thumb .cf-march{animation-play-state:paused!important}
+@media(max-height:560px){#header-customizer-modal>div>:first-child{display:none}#hc-preview-banner{height:56px}}
+</style>
+<script>
+(()=>{
+ const box=document.querySelector('#header-customizer-modal>div');
+ const [title,preview,zodiac,frame,bg,border,sparkle,photo,footer]=[...box.children];
+ const tabs=document.createElement('div'),scroll=document.createElement('div');
+ tabs.id='hc-tabs';tabs.setAttribute('role','tablist');scroll.id='hc-scroll';
+ const groups=[['Header frame',[border]],['Photo frame',[frame]],['Background',[bg,sparkle,photo]],['Zodiac',[zodiac]]];
+ const show=n=>{groups.forEach(([,els],i)=>{els.forEach(el=>el.hidden=i!==n);tabs.children[i].setAttribute('aria-selected',i===n)});scroll.scrollTop=0};
+ groups.forEach(([name,els],i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=name;b.onclick=()=>show(i);tabs.append(b);scroll.append(...els)});
+ box.insertBefore(tabs,footer);box.insertBefore(scroll,footer);
+ footer.style.margin='0';
+ show(0);
+})();
+</script>
+<style>
+#profile-card.ph-border-candy,#profile-card.ph-border-filigree,#profile-card.ph-border-coquette,#profile-card.ph-border-butterfly-arch,#profile-card.ph-border-angel-wings,#hc-preview-card.ph-border-candy,#hc-preview-card.ph-border-filigree,#hc-preview-card.ph-border-coquette,#hc-preview-card.ph-border-butterfly-arch,#hc-preview-card.ph-border-angel-wings,#profile-card[class*=ph-border-cf-],#hc-preview-card[class*=ph-border-cf-]{border:0!important;box-shadow:none!important;background-image:none!important;animation:none!important;padding:0 0 26px!important}
+#profile-card.ph-border-candy::before,#profile-card.ph-border-filigree::before,#profile-card.ph-border-coquette::before,#profile-card.ph-border-butterfly-arch::before,#profile-card.ph-border-angel-wings::before,#hc-preview-card.ph-border-candy::before,#hc-preview-card.ph-border-filigree::before,#hc-preview-card.ph-border-coquette::before,#hc-preview-card.ph-border-butterfly-arch::before,#hc-preview-card.ph-border-angel-wings::before,#profile-card[class*=ph-border-cf-]::before,#hc-preview-card[class*=ph-border-cf-]::before,#profile-card.ph-border-candy::after,#profile-card.ph-border-filigree::after,#profile-card.ph-border-coquette::after,#profile-card.ph-border-butterfly-arch::after,#profile-card.ph-border-angel-wings::after,#hc-preview-card.ph-border-candy::after,#hc-preview-card.ph-border-filigree::after,#hc-preview-card.ph-border-coquette::after,#hc-preview-card.ph-border-butterfly-arch::after,#hc-preview-card.ph-border-angel-wings::after,#profile-card[class*=ph-border-cf-]::after,#hc-preview-card[class*=ph-border-cf-]::after{display:none!important}
+.pfp-frame-wrap:has(>.cf-on-avatar)>:first-child{box-shadow:none!important;border:0!important;animation:none!important}
+</style>
 </body>
 </html>
